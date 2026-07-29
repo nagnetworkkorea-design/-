@@ -25,7 +25,7 @@ const applianceList: ApplianceItem[] = [
     specs: '6년근 100% 프리미엄 홍삼농축액 / 면역력 증진 & 피로 개선 / 전용 쇼핑백 동봉',
     tag: '건강 선물 1위',
     isPopular: true,
-    image: '/images/jung_kwan_jang_everytime.jpg'
+    image: 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=600&q=80'
   },
   {
     id: 'health-orthomol',
@@ -35,7 +35,7 @@ const applianceList: ApplianceItem[] = [
     specs: '독일 프리미엄 멀티비타민 / 비타민A·C·E·K·아이언 종합배합 / 활력 충전',
     tag: '인기 건강기능식품',
     isPopular: true,
-    image: '/images/orthomol_immun.jpg'
+    image: 'https://images.unsplash.com/photo-1584017911766-d451b3d0e843?auto=format&fit=crop&w=600&q=80'
   },
   {
     id: 'health-chimhyang',
@@ -45,7 +45,7 @@ const applianceList: ApplianceItem[] = [
     specs: '대한민국 1등 유산균 / LACTO-5X™ 특허제법 / 온가족 장건강 2g x 50포',
     tag: '유산균 1위',
     isPopular: true,
-    image: '/images/lactofit_gold.jpg'
+    image: 'https://images.unsplash.com/photo-1577401239170-897942555fb3?auto=format&fit=crop&w=600&q=80'
   },
   {
     id: 'samsung-tv-65',
@@ -65,7 +65,7 @@ const applianceList: ApplianceItem[] = [
     specs: '27인치 풀HD / 무선 이동식 스크린 / 터치스크린 / 무빙휠',
     tag: '초인기 대세 가전',
     isPopular: false,
-    image: '/images/lg_stanbyme.jpg'
+    image: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=600&q=80'
   },
   {
     id: 'lg-dryer-9kg',
@@ -75,7 +75,7 @@ const applianceList: ApplianceItem[] = [
     specs: '듀얼 인버터 히트펌프 / 위생 살균 / 스마트케어 기능',
     tag: '주부 추천 1위',
     isPopular: false,
-    image: '/images/lg_trom_dryer.jpg'
+    image: 'https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&w=600&q=80'
   },
   {
     id: 'samsung-robot-vacuum',
@@ -207,9 +207,9 @@ export const HomeApplianceSection: React.FC<HomeApplianceSectionProps> = ({
                     src={item.image}
                     alt={item.name}
                     onError={(e) => {
-                      // Fallback image if local or remote image fails to load
+                      // Fallback image if remote image fails to load
                       e.currentTarget.onerror = null;
-                      e.currentTarget.src = 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80';
+                      e.currentTarget.src = 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=600&q=80';
                     }}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />

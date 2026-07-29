@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { SiteProvider, useSiteContext } from './context/SiteContext';
 import { SEOHead } from './components/SEOHead';
 import { Header } from './components/Header';
@@ -13,13 +13,33 @@ import { Footer } from './components/Footer';
 import { MobileQuickBar } from './components/MobileQuickBar';
 import { ConsultationModal } from './components/ConsultationModal';
 import { AdminDashboard } from './components/Admin/AdminDashboard';
+import { AdminAuthModal } from './components/Admin/AdminAuthModal';
 import { InternetPlan } from './types';
 
 function MainApp() {
   const { isAdmin } = useSiteContext();
   const [activeSection, setActiveSection] = useState('plans');
   const [isConsultationModalOpen, setIsConsultationModalOpen] = useState(false);
+  const [isAdminAuthOpen, setIsAdminAuthOpen] = useState(false);
   const [selectedPlanForConsultation, setSelectedPlanForConsultation] = useState<any>(null);
+
+  // Auto-detect ?admin query parameter or Ctrl+Shift+A shortcut
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('admin')) {
+      setIsAdminAuthOpen(true);
+    }
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+        e.preventDefault();
+        setIsAdminAuthOpen(true);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const handleOpenConsultation = () => {
     setSelectedPlanForConsultation(null);
@@ -72,13 +92,18 @@ function MainApp() {
       <FeeCalculator onOpenConsultationWithPlan={handleOpenConsultationFromCalculator} />
       <ReviewSection />
       <PostList onOpenConsultation={handleOpenConsultation} />
-      <Footer />
+      <Footer onOpenAdminAuth={() => setIsAdminAuthOpen(true)} />
       <MobileQuickBar onOpenConsultation={handleOpenConsultation} />
 
       <ConsultationModal
         isOpen={isConsultationModalOpen}
         onClose={() => setIsConsultationModalOpen(false)}
         initialPlanDetails={selectedPlanForConsultation}
+      />
+
+      <AdminAuthModal
+        isOpen={isAdminAuthOpen}
+        onClose={() => setIsAdminAuthOpen(false)}
       />
     </div>
   );

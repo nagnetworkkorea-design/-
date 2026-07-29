@@ -35,6 +35,7 @@ export interface SiteConfig {
 
   // Integration Settings
   formspreeUrl?: string;
+  adminPassword?: string;
 
   // SEO Settings
   seoTitle: string;

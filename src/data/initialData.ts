@@ -31,6 +31,7 @@ export const initialSiteConfig: SiteConfig = {
 
   // Form Integration
   formspreeUrl: 'https://formspree.io/f/mwvgyddg',
+  adminPassword: '1234',
 
   // SEO Settings
   seoTitle: '엔에이지네트워크 | 인터넷 가입 현금 지원 & 최신 가전·건강기능식품 1등 대리점',

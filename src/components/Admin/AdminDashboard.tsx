@@ -521,6 +521,23 @@ export const AdminDashboard: React.FC = () => {
             </div>
 
             <div className="border-t border-slate-800 pt-6">
+              <h3 className="text-sm font-bold text-slate-200 mb-3">관리자 보안 설정 (비밀번호 관리)</h3>
+              <div>
+                <label className="block text-xs font-extrabold text-slate-300 mb-1">관리자 대시보드 비밀번호</label>
+                <input
+                  type="text"
+                  value={siteConfig.adminPassword || '1234'}
+                  onChange={(e) => updateSiteConfig({ adminPassword: e.target.value })}
+                  placeholder="예: 1234"
+                  className="w-full max-w-xs bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white focus:border-amber-400 outline-none"
+                />
+                <p className="text-[11px] text-slate-400 mt-1">
+                  소비자가 대시보드에 무단으로 들어오는 것을 방지하는 관리자 접근 비밀번호입니다. (기본값: 1234)
+                </p>
+              </div>
+            </div>
+
+            <div className="border-t border-slate-800 pt-6">
               <h3 className="text-sm font-bold text-slate-200 mb-3">연동 설정 (Formspree 폼 연동)</h3>
               <div>
                 <label className="block text-xs font-extrabold text-slate-300 mb-1">Formspree 수집 엔드포인트 URL</label>

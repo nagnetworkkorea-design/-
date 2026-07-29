@@ -1,10 +1,32 @@
-import React from 'react';
-import { Phone, MessageCircle, ShieldCheck, Zap, Settings } from 'lucide-react';
+import React, { useState } from 'react';
+import { Phone, MessageCircle, Zap, Lock } from 'lucide-react';
 import { useSiteContext } from '../context/SiteContext';
 import { NagLogo } from './NagLogo';
 
-export const Footer: React.FC = () => {
+interface FooterProps {
+  onOpenAdminAuth?: () => void;
+}
+
+export const Footer: React.FC<FooterProps> = ({ onOpenAdminAuth }) => {
   const { siteConfig, isAdmin, setIsAdmin } = useSiteContext();
+  const [clickCount, setClickCount] = useState(0);
+
+  const handleSecretClick = () => {
+    const nextCount = clickCount + 1;
+    setClickCount(nextCount);
+
+    if (nextCount >= 3) {
+      setClickCount(0);
+      if (onOpenAdminAuth) {
+        onOpenAdminAuth();
+      }
+    }
+
+    // Reset click count after 3 seconds
+    setTimeout(() => {
+      setClickCount(0);
+    }, 3000);
+  };
 
   return (
     <footer className="bg-slate-950 text-slate-400 pt-16 pb-24 lg:pb-16 border-t-4 border-amber-400">
@@ -54,15 +76,16 @@ export const Footer: React.FC = () => {
             <p className="text-xs text-slate-400 leading-relaxed font-normal">
               엔에이지네트워크는 방송통신위원회 가이드라인을 철저히 준수하는 SK, KT, LGU+, 스카이라이프 공식 가입 중개 대리점입니다. 고객님의 통신 요금 절감과 정직한 사은품 지급을 최우선으로 합니다.
             </p>
-            <div className="pt-2">
-              <button
-                onClick={() => setIsAdmin(!isAdmin)}
-                className="text-xs font-bold text-amber-400 hover:underline flex items-center gap-1"
-              >
-                <Settings className="w-3.5 h-3.5" />
-                <span>[관리자 대시보드 로그인]</span>
-              </button>
-            </div>
+            {isAdmin && (
+              <div className="pt-2">
+                <button
+                  onClick={() => setIsAdmin(false)}
+                  className="text-xs font-bold text-amber-400 hover:underline flex items-center gap-1"
+                >
+                  <span>[관리자 모드 종료]</span>
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="md:col-span-7 space-y-2 text-xs text-slate-400 leading-relaxed border-t md:border-t-0 border-slate-800 pt-4 md:pt-0">
@@ -71,9 +94,23 @@ export const Footer: React.FC = () => {
             <p>사업자등록번호: {siteConfig.bizRegistrationNo} | 통신판매업신고: {siteConfig.telecomBizNo}</p>
             <p>주소: {siteConfig.address}</p>
             <p>대표 이메일: {siteConfig.email} | 대표전화: {siteConfig.phone}</p>
-            <p className="text-[11px] text-slate-500 pt-2">
-              Copyright © {new Date().getFullYear()} {siteConfig.siteName}. All rights reserved.
-            </p>
+            <div className="pt-2 flex items-center justify-between">
+              <p
+                onClick={handleSecretClick}
+                className="text-[11px] text-slate-500 cursor-pointer select-none hover:text-slate-400 transition-colors"
+                title="Triple click for admin access"
+              >
+                Copyright © {new Date().getFullYear()} {siteConfig.siteName}. All rights reserved.
+              </p>
+              {/* Discrete admin trigger icon */}
+              <button
+                onClick={onOpenAdminAuth}
+                aria-label="Admin Access"
+                className="opacity-20 hover:opacity-100 text-slate-600 hover:text-amber-400 transition-all p-1"
+              >
+                <Lock className="w-3 h-3" />
+              </button>
+            </div>
           </div>
         </div>
       </div>

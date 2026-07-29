@@ -64,19 +64,16 @@ export const Header: React.FC<HeaderProps> = ({ onOpenConsultation, activeSectio
             </a>
             <span className="text-slate-700">|</span>
 
-            {/* Admin Switcher Button */}
-            <button
-              onClick={() => setIsAdmin(!isAdmin)}
-              className={`flex items-center gap-1 px-2 py-0.5 rounded text-[10px] sm:text-xs font-semibold transition-all ${
-                isAdmin
-                  ? 'bg-amber-400 text-slate-900 animate-pulse'
-                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
-              }`}
-            >
-              <Settings className="w-3 h-3" />
-              <span className="hidden xs:inline">{isAdmin ? '관리자 (ON)' : '관리자'}</span>
-              <span className="xs:hidden">{isAdmin ? 'ON' : '관리'}</span>
-            </button>
+            {/* Admin Exit Button (Only visible when logged in as admin) */}
+            {isAdmin && (
+              <button
+                onClick={() => setIsAdmin(false)}
+                className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300 transition-all shadow-sm"
+              >
+                <Settings className="w-3.5 h-3.5" />
+                <span>관리자 모드 종료</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

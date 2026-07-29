@@ -232,6 +232,10 @@ export const ReviewSection: React.FC = () => {
                     <img
                       src={rev.imageUrl}
                       alt={`${rev.author} 당일 입금 및 개통 증명`}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=800&q=80';
+                      }}
                       className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="absolute top-2.5 right-2.5 bg-slate-950/85 text-amber-400 text-[11px] font-extrabold px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-md">

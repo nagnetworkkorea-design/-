@@ -69,6 +69,10 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
               <img
                 src={post.imageUrl}
                 alt={post.title}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=600&q=80';
+                }}
                 className="w-full h-full object-cover"
               />
             </div>

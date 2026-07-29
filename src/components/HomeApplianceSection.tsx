@@ -206,6 +206,11 @@ export const HomeApplianceSection: React.FC<HomeApplianceSectionProps> = ({
                   <img
                     src={item.image}
                     alt={item.name}
+                    onError={(e) => {
+                      // Fallback image if local or remote image fails to load
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80';
+                    }}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md text-amber-400 text-xs font-extrabold px-3 py-1 rounded-full border border-amber-400/40">

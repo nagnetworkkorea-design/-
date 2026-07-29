@@ -1,0 +1,6 @@
+{
+  "name": "엔에이지네트워크",
+  "description": "대한민국 No.1 인터넷 및 TV 가입 비교 중개 센터 - 최대 사은품 당일 지급, 맞춤 요금제 비교, 관리자 커스터마이징 대시보드",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,838 @@
+import React, { useState } from 'react';
+import { useSiteContext } from '../../context/SiteContext';
+import { Post, InternetPlan, ConsultationLead, CategoryType, CarrierType, SpeedType } from '../../types';
+import {
+  FileText,
+  DollarSign,
+  Users,
+  Palette,
+  Search,
+  RotateCcw,
+  Plus,
+  Trash2,
+  Edit,
+  Check,
+  X,
+  Pin,
+  Globe,
+  Share2,
+  Phone,
+  Layout,
+  ExternalLink,
+  Sparkles
+} from 'lucide-react';
+
+export const AdminDashboard: React.FC = () => {
+  const {
+    siteConfig,
+    updateSiteConfig,
+    posts,
+    addPost,
+    updatePost,
+    deletePost,
+    plans,
+    addPlan,
+    updatePlan,
+    deletePlan,
+    leads,
+    updateLeadStatus,
+    deleteLead,
+    resetAllData,
+    setIsAdmin
+  } = useSiteContext();
+
+  const [activeTab, setActiveTab] = useState<'LEADS' | 'POSTS' | 'PLANS' | 'DESIGN' | 'SEO'>('LEADS');
+
+  // Lead filter
+  const [leadStatusFilter, setLeadStatusFilter] = useState<string>('ALL');
+
+  // Post Editor Modal / Form State
+  const [editingPost, setEditingPost] = useState<Partial<Post> | null>(null);
+  const [isPostModalOpen, setIsPostModalOpen] = useState(false);
+
+  // Plan Editor Modal / Form State
+  const [editingPlan, setEditingPlan] = useState<Partial<InternetPlan> | null>(null);
+  const [isPlanModalOpen, setIsPlanModalOpen] = useState(false);
+
+  // Save Post
+  const handleSavePost = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPost?.title || !editingPost?.content) {
+      alert('제목과 내용을 입력해주세요.');
+      return;
+    }
+
+    if (editingPost.id) {
+      updatePost(editingPost.id, editingPost);
+    } else {
+      addPost({
+        category: (editingPost.category as CategoryType) || '공지사항',
+        title: editingPost.title,
+        content: editingPost.content,
+        author: editingPost.author || '엔에이지 관리자',
+        pinned: !!editingPost.pinned,
+        imageUrl: editingPost.imageUrl
+      });
+    }
+
+    setIsPostModalOpen(false);
+    setEditingPost(null);
+  };
+
+  // Save Plan
+  const handleSavePlan = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPlan?.name || !editingPlan?.monthlyFee) {
+      alert('요금제 이름과 월 요금을 입력해주세요.');
+      return;
+    }
+
+    if (editingPlan.id) {
+      updatePlan(editingPlan.id, editingPlan);
+    } else {
+      addPlan({
+        carrier: (editingPlan.carrier as CarrierType) || 'SKT',
+        name: editingPlan.name,
+        speed: (editingPlan.speed as SpeedType) || '500M',
+        tvChannels: editingPlan.tvChannels || '200개 채널',
+        monthlyFee: Number(editingPlan.monthlyFee) || 30000,
+        cashGift: Number(editingPlan.cashGift) || 470000,
+        giftDetails: editingPlan.giftDetails || '현금 100% 당일 입금',
+        features: editingPlan.features || ['Wi-Fi 무상 대여', '모바일 결합 할인'],
+        isRecommended: !!editingPlan.isRecommended,
+        isPopular: !!editingPlan.isPopular
+      });
+    }
+
+    setIsPlanModalOpen(false);
+    setEditingPlan(null);
+  };
+
+  const filteredLeads = leads.filter((l) => {
+    if (leadStatusFilter === 'ALL') return true;
+    return l.status === leadStatusFilter;
+  });
+
+  return (
+    <div className="bg-slate-900 min-h-screen text-slate-100 p-4 sm:p-8">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Top Header */}
+        <div className="bg-slate-950 p-6 rounded-2xl border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4 shadow-2xl">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black">
+              <Sparkles className="w-6 h-6" />
+            </div>
+            <div>
+              <h1 className="text-xl font-black text-white flex items-center gap-2">
+                <span>{siteConfig.siteName} 통합 관리자 대시보드</span>
+                <span className="text-xs bg-amber-400 text-slate-950 font-extrabold px-2 py-0.5 rounded">
+                  Admin v1.0
+                </span>
+              </h1>
+              <p className="text-xs text-slate-400">
+                게시글 작성, 요금제 변경, 디자인 테마 커스터마이징, 상담 신청 및 SEO 설정을 실시간 관리하세요.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              onClick={resetAllData}
+              className="px-3.5 py-2 bg-slate-800 hover:bg-red-950 hover:text-red-300 text-slate-300 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border border-slate-700"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>초기 샘플 데이터 복원</span>
+            </button>
+            <button
+              onClick={() => setIsAdmin(false)}
+              className="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-black transition-all shadow-md flex items-center gap-1.5"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span>사용자 웹사이트 보기</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Dashboard Tabs */}
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-2">
+          {[
+            { id: 'LEADS', label: `상담 신청 내역 (${leads.length})`, icon: Users },
+            { id: 'POSTS', label: `게시글 작성/관리 (${posts.length})`, icon: FileText },
+            { id: 'PLANS', label: `요금제/사은품 관리 (${plans.length})`, icon: DollarSign },
+            { id: 'DESIGN', label: '디자인 & 커스터마이징', icon: Palette },
+            { id: 'SEO', label: 'SEO & 소셜 미디어 도구', icon: Globe },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id as any)}
+                className={`px-4 py-3 rounded-xl font-extrabold text-xs transition-all flex items-center gap-2 ${
+                  isActive
+                    ? 'bg-amber-400 text-slate-950 shadow-md font-black'
+                    : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* TAB 1: CONSULTATION LEADS */}
+        {activeTab === 'LEADS' && (
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-950 p-4 rounded-xl border border-slate-800">
+              <h2 className="text-base font-bold text-white flex items-center gap-2">
+                <Users className="w-4 h-4 text-amber-400" />
+                <span>실시간 상담 신청 고객 리스트</span>
+              </h2>
+
+              <div className="flex items-center gap-2 text-xs">
+                <span className="text-slate-400 font-medium">상태 필터:</span>
+                {['ALL', '접수완료', '상담중', '개통완료', '취소됨'].map((st) => (
+                  <button
+                    key={st}
+                    onClick={() => setLeadStatusFilter(st)}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                      leadStatusFilter === st
+                        ? 'bg-amber-400 text-slate-950'
+                        : 'bg-slate-800 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {st === 'ALL' ? '전체' : st}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-slate-950 rounded-xl border border-slate-800 overflow-x-auto shadow-lg">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-900 text-slate-400 uppercase font-extrabold border-b border-slate-800">
+                  <tr>
+                    <th className="p-3.5">신청일시</th>
+                    <th className="p-3.5">고객명</th>
+                    <th className="p-3.5">연락처</th>
+                    <th className="p-3.5">희망통신사/요금제</th>
+                    <th className="p-3.5">희망시간</th>
+                    <th className="p-3.5">상태</th>
+                    <th className="p-3.5">관리 메모</th>
+                    <th className="p-3.5 text-right">작업</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800 text-slate-300 font-medium">
+                  {filteredLeads.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="p-8 text-center text-slate-500 font-bold">
+                        신청 내역이 없습니다.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredLeads.map((lead) => (
+                      <tr key={lead.id} className="hover:bg-slate-900/60 transition-colors">
+                        <td className="p-3.5 font-mono text-slate-400">{lead.createdAt}</td>
+                        <td className="p-3.5 font-bold text-white">{lead.name}</td>
+                        <td className="p-3.5 font-bold text-amber-400">{lead.phone}</td>
+                        <td className="p-3.5">
+                          <span className="bg-slate-800 text-slate-200 px-2 py-0.5 rounded font-bold mr-1">
+                            {lead.carrierPreference}
+                          </span>
+                          {lead.planPreference}
+                        </td>
+                        <td className="p-3.5 text-slate-400">{lead.preferredTime}</td>
+                        <td className="p-3.5">
+                          <select
+                            value={lead.status}
+                            onChange={(e) => updateLeadStatus(lead.id, e.target.value as any)}
+                            className={`px-2.5 py-1 rounded font-extrabold text-xs border ${
+                              lead.status === '개통완료'
+                                ? 'bg-emerald-950 text-emerald-300 border-emerald-800'
+                                : lead.status === '상담중'
+                                ? 'bg-amber-950 text-amber-300 border-amber-800'
+                                : lead.status === '접수완료'
+                                ? 'bg-sky-950 text-sky-300 border-sky-800'
+                                : 'bg-red-950 text-red-300 border-red-800'
+                            }`}
+                          >
+                            <option value="접수완료">접수완료</option>
+                            <option value="상담중">상담중</option>
+                            <option value="개통완료">개통완료</option>
+                            <option value="취소됨">취소됨</option>
+                          </select>
+                        </td>
+                        <td className="p-3.5 text-slate-400">
+                          <input
+                            type="text"
+                            defaultValue={lead.memo || ''}
+                            onBlur={(e) => updateLeadStatus(lead.id, lead.status, e.target.value)}
+                            placeholder="메모 입력 후 클릭 아웃"
+                            className="bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-slate-200 w-full focus:outline-none focus:border-amber-400"
+                          />
+                        </td>
+                        <td className="p-3.5 text-right">
+                          <button
+                            onClick={() => {
+                              if (confirm('이 상담 내역을 삭제하시겠습니까?')) deleteLead(lead.id);
+                            }}
+                            className="p-1.5 bg-slate-900 hover:bg-red-950 text-slate-400 hover:text-red-400 rounded-lg transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: POST MANAGEMENT */}
+        {activeTab === 'POSTS' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between bg-slate-950 p-4 rounded-xl border border-slate-800">
+              <h2 className="text-base font-bold text-white flex items-center gap-2">
+                <FileText className="w-4 h-4 text-amber-400" />
+                <span>공지사항 및 꿀팁 게시글 관리</span>
+              </h2>
+              <button
+                onClick={() => {
+                  setEditingPost({
+                    category: '공지사항',
+                    title: '',
+                    content: '',
+                    author: siteConfig.siteName + ' 관리자',
+                    pinned: false
+                  });
+                  setIsPostModalOpen(true);
+                }}
+                className="bg-amber-400 hover:bg-amber-300 text-slate-950 px-4 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-md"
+              >
+                <Plus className="w-4 h-4" />
+                <span>새 게시글 작성</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3">
+              {posts.map((post) => (
+                <div
+                  key={post.id}
+                  className="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded text-[11px] font-extrabold">
+                        {post.category}
+                      </span>
+                      {post.pinned && (
+                        <span className="bg-amber-400 text-slate-950 px-2 py-0.5 rounded text-[10px] font-black flex items-center gap-1">
+                          <Pin className="w-3 h-3 fill-slate-950" /> 상단 고정
+                        </span>
+                      )}
+                      <span className="text-xs text-slate-400 font-mono">{post.date}</span>
+                    </div>
+                    <h3 className="font-bold text-white text-sm">{post.title}</h3>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        setEditingPost(post);
+                        setIsPostModalOpen(true);
+                      }}
+                      className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-lg text-xs font-bold border border-slate-800 flex items-center gap-1"
+                    >
+                      <Edit className="w-3.5 h-3.5" />
+                      <span>수정</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (confirm('정말 삭제하시겠습니까?')) deletePost(post.id);
+                      }}
+                      className="px-3 py-1.5 bg-slate-900 hover:bg-red-950 text-slate-400 hover:text-red-300 rounded-lg text-xs font-bold border border-slate-800 flex items-center gap-1"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>삭제</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: PLAN MANAGEMENT */}
+        {activeTab === 'PLANS' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between bg-slate-950 p-4 rounded-xl border border-slate-800">
+              <h2 className="text-base font-bold text-white flex items-center gap-2">
+                <DollarSign className="w-4 h-4 text-amber-400" />
+                <span>요금제 및 지원 사은품 관리</span>
+              </h2>
+              <button
+                onClick={() => {
+                  setEditingPlan({
+                    carrier: 'SKT',
+                    name: '',
+                    speed: '500M',
+                    tvChannels: '200개 채널',
+                    monthlyFee: 35000,
+                    cashGift: 470000,
+                    giftDetails: '전액 현금 47만원 당일 지급',
+                    features: ['Wi-Fi 무상 지원', '모바일 결합 가능'],
+                    isRecommended: false
+                  });
+                  setIsPlanModalOpen(true);
+                }}
+                className="bg-amber-400 hover:bg-amber-300 text-slate-950 px-4 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-md"
+              >
+                <Plus className="w-4 h-4" />
+                <span>새 요금제 추가</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {plans.map((plan) => (
+                <div key={plan.id} className="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="px-2.5 py-1 rounded bg-amber-400 text-slate-950 font-black text-xs">
+                      {plan.carrier}
+                    </span>
+                    <span className="text-xs font-extrabold text-slate-400">{plan.speed}</span>
+                  </div>
+
+                  <h3 className="font-bold text-white text-base">{plan.name}</h3>
+
+                  <div className="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-1">
+                    <div className="text-xs text-slate-400">당일 지급 사은품</div>
+                    <div className="text-xl font-black text-amber-400">
+                      {(plan.cashGift / 10000).toLocaleString()}만원
+                    </div>
+                  </div>
+
+                  <div className="text-xs text-slate-400">
+                    월 요금: <strong className="text-white font-extrabold">{plan.monthlyFee.toLocaleString()}원</strong>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-2 border-t border-slate-900">
+                    <button
+                      onClick={() => {
+                        setEditingPlan(plan);
+                        setIsPlanModalOpen(true);
+                      }}
+                      className="flex-1 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-xl text-xs font-bold border border-slate-800 text-center"
+                    >
+                      수정
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (confirm('삭제하시겠습니까?')) deletePlan(plan.id);
+                      }}
+                      className="p-2 bg-slate-900 hover:bg-red-950 text-slate-400 hover:text-red-300 rounded-xl text-xs font-bold border border-slate-800"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 4: DESIGN & CUSTOMIZATION */}
+        {activeTab === 'DESIGN' && (
+          <div className="bg-slate-950 p-6 sm:p-8 rounded-2xl border border-slate-800 space-y-6">
+            <h2 className="text-lg font-black text-amber-400 flex items-center gap-2 border-b border-slate-800 pb-3">
+              <Palette className="w-5 h-5" />
+              <span>웹사이트 타이틀, 슬로건 & 테마 디자인 커스터마이징</span>
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-xs font-extrabold text-slate-300 mb-1">웹사이트 상호/이름</label>
+                <input
+                  type="text"
+                  value={siteConfig.siteName}
+                  onChange={(e) => updateSiteConfig({ siteName: e.target.value })}
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-extrabold text-slate-300 mb-1">포인트 액센트 컬러 (Hex)</label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={siteConfig.primaryColor}
+                    onChange={(e) => updateSiteConfig({ primaryColor: e.target.value })}
+                    className="w-12 h-10 bg-slate-900 border border-slate-800 rounded-xl cursor-pointer"
+                  />
+                  <input
+                    type="text"
+                    value={siteConfig.primaryColor}
+                    onChange={(e) => updateSiteConfig({ primaryColor: e.target.value })}
+                    className="flex-1 bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white font-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-xs font-extrabold text-slate-300 mb-1">메인 히어로 타이틀 슬로건</label>
+                <textarea
+                  rows={2}
+                  value={siteConfig.heroBannerTitle}
+                  onChange={(e) => updateSiteConfig({ heroBannerTitle: e.target.value })}
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white"
+                />
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-xs font-extrabold text-slate-300 mb-1">메인 히어로 서브 슬로건</label>
+                <input
+                  type="text"
+                  value={siteConfig.heroBannerSub}
+                  onChange={(e) => updateSiteConfig({ heroBannerSub: e.target.value })}
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-extrabold text-slate-300 mb-1">상담 직통 대표전화</label>
+                <input
+                  type="text"
+                  value={siteConfig.phone}
+                  onChange={(e) => updateSiteConfig({ phone: e.target.value })}
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-amber-400 font-extrabold"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-extrabold text-slate-300 mb-1">운영 시간 안내</label>
+                <input
+                  type="text"
+                  value={siteConfig.operatingHours}
+                  onChange={(e) => updateSiteConfig({ operatingHours: e.target.value })}
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white"
+                />
+              </div>
+            </div>
+
+            <div className="border-t border-slate-800 pt-6">
+              <h3 className="text-sm font-bold text-slate-200 mb-3">연동 설정 (Formspree 폼 연동)</h3>
+              <div>
+                <label className="block text-xs font-extrabold text-slate-300 mb-1">Formspree 수집 엔드포인트 URL</label>
+                <input
+                  type="text"
+                  value={siteConfig.formspreeUrl || 'https://formspree.io/f/mwvgyddg'}
+                  onChange={(e) => updateSiteConfig({ formspreeUrl: e.target.value })}
+                  placeholder="https://formspree.io/f/mwvgyddg"
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white focus:border-amber-400 outline-none"
+                />
+                <p className="text-[11px] text-slate-400 mt-1">
+                  고객 상담 신청 시 해당 Formspree 엔드포인트로 고객 데이터(성함, 연락처, 선호통신사, 희망요금제 등)가 전송됩니다.
+                </p>
+              </div>
+            </div>
+
+            <div className="border-t border-slate-800 pt-6">
+              <h3 className="text-sm font-bold text-slate-200 mb-3">하단 푸터 사업자 정보 설정</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">상호명</label>
+                  <input
+                    type="text"
+                    value={siteConfig.companyName}
+                    onChange={(e) => updateSiteConfig({ companyName: e.target.value })}
+                    className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">대표자명</label>
+                  <input
+                    type="text"
+                    value={siteConfig.ceoName}
+                    onChange={(e) => updateSiteConfig({ ceoName: e.target.value })}
+                    className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">사업자등록번호</label>
+                  <input
+                    type="text"
+                    value={siteConfig.bizRegistrationNo}
+                    onChange={(e) => updateSiteConfig({ bizRegistrationNo: e.target.value })}
+                    className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-white"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 5: SEO & SOCIAL */}
+        {activeTab === 'SEO' && (
+          <div className="bg-slate-950 p-6 sm:p-8 rounded-2xl border border-slate-800 space-y-6">
+            <h2 className="text-lg font-black text-amber-400 flex items-center gap-2 border-b border-slate-800 pb-3">
+              <Globe className="w-5 h-5" />
+              <span>검색엔진 최적화 (SEO) 및 소셜 메타 태그 설정</span>
+            </h2>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-extrabold text-slate-300 mb-1">
+                  SEO 메타 타이틀 (Google/Naver 검색 제목)
+                </label>
+                <input
+                  type="text"
+                  value={siteConfig.seoTitle}
+                  onChange={(e) => updateSiteConfig({ seoTitle: e.target.value })}
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-extrabold text-slate-300 mb-1">
+                  SEO 메타 설명 (Search Description)
+                </label>
+                <textarea
+                  rows={2}
+                  value={siteConfig.seoDescription}
+                  onChange={(e) => updateSiteConfig({ seoDescription: e.target.value })}
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-extrabold text-slate-300 mb-1">
+                  검색 키워드 (쉼표 분리)
+                </label>
+                <input
+                  type="text"
+                  value={siteConfig.seoKeywords}
+                  onChange={(e) => updateSiteConfig({ seoKeywords: e.target.value })}
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white"
+                />
+              </div>
+
+              {/* Social Share Preview Card Simulation */}
+              <div className="pt-4 border-t border-slate-800">
+                <label className="block text-xs font-bold text-slate-400 mb-2">
+                  카카오톡/SNS 공유 미리보기 미리보기 Card
+                </label>
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 max-w-md space-y-2">
+                  <div className="aspect-video bg-slate-800 rounded-xl overflow-hidden relative">
+                    <img
+                      src={siteConfig.ogImage}
+                      alt="OG Preview"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="font-bold text-white text-sm">{siteConfig.seoTitle}</div>
+                  <div className="text-xs text-slate-400 line-clamp-2">{siteConfig.seoDescription}</div>
+                  <div className="text-[10px] text-amber-400 font-mono">nagnetwork.co.kr</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* POST EDIT MODAL */}
+        {isPostModalOpen && editingPost && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+            <form
+              onSubmit={handleSavePost}
+              className="bg-slate-950 border-2 border-amber-400 rounded-2xl p-6 max-w-xl w-full space-y-4 text-white"
+            >
+              <h3 className="text-lg font-black border-b border-slate-800 pb-2">
+                {editingPost.id ? '게시글 수정' : '새 게시글 작성'}
+              </h3>
+
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">카테고리</label>
+                <select
+                  value={editingPost.category || '공지사항'}
+                  onChange={(e) => setEditingPost({ ...editingPost, category: e.target.value as any })}
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                >
+                  <option value="공지사항">공지사항</option>
+                  <option value="인터넷꿀팁">인터넷꿀팁</option>
+                  <option value="가입후기">가입후기</option>
+                  <option value="이벤트">이벤트</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">제목</label>
+                <input
+                  type="text"
+                  required
+                  value={editingPost.title || ''}
+                  onChange={(e) => setEditingPost({ ...editingPost, title: e.target.value })}
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">내용</label>
+                <textarea
+                  rows={6}
+                  required
+                  value={editingPost.content || ''}
+                  onChange={(e) => setEditingPost({ ...editingPost, content: e.target.value })}
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="pinCheck"
+                  checked={!!editingPost.pinned}
+                  onChange={(e) => setEditingPost({ ...editingPost, pinned: e.target.checked })}
+                />
+                <label htmlFor="pinCheck" className="text-xs text-slate-300">
+                  게시판 상단 고정 (주요 공지)
+                </label>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsPostModalOpen(false)}
+                  className="px-4 py-2 bg-slate-800 rounded-xl text-xs"
+                >
+                  취소
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2 bg-amber-400 text-slate-950 font-black rounded-xl text-xs"
+                >
+                  저장하기
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* PLAN EDIT MODAL */}
+        {isPlanModalOpen && editingPlan && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+            <form
+              onSubmit={handleSavePlan}
+              className="bg-slate-950 border-2 border-amber-400 rounded-2xl p-6 max-w-xl w-full space-y-4 text-white"
+            >
+              <h3 className="text-lg font-black border-b border-slate-800 pb-2">
+                {editingPlan.id ? '요금제 수정' : '새 요금제 추가'}
+              </h3>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">통신사</label>
+                  <select
+                    value={editingPlan.carrier || 'SKT'}
+                    onChange={(e) => setEditingPlan({ ...editingPlan, carrier: e.target.value as any })}
+                    className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                  >
+                    <option value="SKT">SKT</option>
+                    <option value="KT">KT</option>
+                    <option value="LGU+">LGU+</option>
+                    <option value="Skylife">Skylife</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">속도</label>
+                  <select
+                    value={editingPlan.speed || '500M'}
+                    onChange={(e) => setEditingPlan({ ...editingPlan, speed: e.target.value as any })}
+                    className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                  >
+                    <option value="100M">100M</option>
+                    <option value="500M">500M</option>
+                    <option value="1G">1G</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">요금제 상품명</label>
+                <input
+                  type="text"
+                  required
+                  value={editingPlan.name || ''}
+                  onChange={(e) => setEditingPlan({ ...editingPlan, name: e.target.value })}
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">월 요금 (원)</label>
+                  <input
+                    type="number"
+                    required
+                    value={editingPlan.monthlyFee || 0}
+                    onChange={(e) => setEditingPlan({ ...editingPlan, monthlyFee: Number(e.target.value) })}
+                    className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">지원 사은품 금액 (원)</label>
+                  <input
+                    type="number"
+                    required
+                    value={editingPlan.cashGift || 0}
+                    onChange={(e) => setEditingPlan({ ...editingPlan, cashGift: Number(e.target.value) })}
+                    className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-amber-400 font-bold"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">사은품 세부 설명</label>
+                <input
+                  type="text"
+                  value={editingPlan.giftDetails || ''}
+                  onChange={(e) => setEditingPlan({ ...editingPlan, giftDetails: e.target.value })}
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="recCheck"
+                  checked={!!editingPlan.isRecommended}
+                  onChange={(e) => setEditingPlan({ ...editingPlan, isRecommended: e.target.checked })}
+                />
+                <label htmlFor="recCheck" className="text-xs text-slate-300">
+                  추천 요금제로 지정 (배지 표시)
+                </label>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsPlanModalOpen(false)}
+                  className="px-4 py-2 bg-slate-800 rounded-xl text-xs"
+                >
+                  취소
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2 bg-amber-400 text-slate-950 font-black rounded-xl text-xs"
+                >
+                  저장하기
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

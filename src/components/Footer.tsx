@@ -102,13 +102,13 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdminAuth }) => {
               >
                 Copyright © {new Date().getFullYear()} {siteConfig.siteName}. All rights reserved.
               </p>
-              {/* Discrete admin trigger icon */}
               <button
                 onClick={onOpenAdminAuth}
                 aria-label="Admin Access"
-                className="opacity-20 hover:opacity-100 text-slate-600 hover:text-amber-400 transition-all p-1"
+                className="text-xs text-slate-500 hover:text-amber-400 font-medium transition-all flex items-center gap-1 p-1"
               >
-                <Lock className="w-3 h-3" />
+                <Lock className="w-3 h-3 text-amber-400/80" />
+                <span>관리자 로그인</span>
               </button>
             </div>
           </div>

@@ -7,9 +7,10 @@ interface HeaderProps {
   onOpenConsultation: () => void;
   activeSection: string;
   setActiveSection: (section: string) => void;
+  onOpenAdminAuth?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onOpenConsultation, activeSection, setActiveSection }) => {
+export const Header: React.FC<HeaderProps> = ({ onOpenConsultation, activeSection, setActiveSection, onOpenAdminAuth }) => {
   const { siteConfig, isAdmin, setIsAdmin } = useSiteContext();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -64,14 +65,23 @@ export const Header: React.FC<HeaderProps> = ({ onOpenConsultation, activeSectio
             </a>
             <span className="text-slate-700">|</span>
 
-            {/* Admin Exit Button (Only visible when logged in as admin) */}
-            {isAdmin && (
+            {/* Admin Login / Exit Button */}
+            {isAdmin ? (
               <button
                 onClick={() => setIsAdmin(false)}
                 className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300 transition-all shadow-sm"
               >
                 <Settings className="w-3.5 h-3.5" />
                 <span>관리자 모드 종료</span>
+              </button>
+            ) : (
+              <button
+                onClick={onOpenAdminAuth}
+                className="flex items-center gap-1 text-slate-400 hover:text-amber-400 text-xs font-medium transition-colors"
+                title="관리자 로그인"
+              >
+                <Settings className="w-3.5 h-3.5" />
+                <span>관리자</span>
               </button>
             )}
           </div>

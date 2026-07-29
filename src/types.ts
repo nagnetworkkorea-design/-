@@ -98,6 +98,17 @@ export interface CustomerReview {
   imageUrl?: string;
 }
 
+export interface ApplianceItem {
+  id: string;
+  category: 'health' | 'appliance';
+  brand: string;
+  name: string;
+  specs: string;
+  tag: string;
+  isPopular?: boolean;
+  image: string;
+}
+
 export interface TickerItem {
   id: string;
   location: string;

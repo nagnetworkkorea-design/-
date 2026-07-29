@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useSiteContext } from '../../context/SiteContext';
-import { Post, InternetPlan, ConsultationLead, CategoryType, CarrierType, SpeedType } from '../../types';
+import { Post, InternetPlan, ConsultationLead, CategoryType, CarrierType, SpeedType, ApplianceItem } from '../../types';
 import {
   FileText,
   DollarSign,
@@ -19,7 +19,10 @@ import {
   Phone,
   Layout,
   ExternalLink,
-  Sparkles
+  Sparkles,
+  Gift,
+  Upload,
+  Image as ImageIcon
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {
@@ -34,6 +37,10 @@ export const AdminDashboard: React.FC = () => {
     addPlan,
     updatePlan,
     deletePlan,
+    appliances,
+    addAppliance,
+    updateAppliance,
+    deleteAppliance,
     leads,
     updateLeadStatus,
     deleteLead,
@@ -41,7 +48,7 @@ export const AdminDashboard: React.FC = () => {
     setIsAdmin
   } = useSiteContext();
 
-  const [activeTab, setActiveTab] = useState<'LEADS' | 'POSTS' | 'PLANS' | 'DESIGN' | 'SEO'>('LEADS');
+  const [activeTab, setActiveTab] = useState<'LEADS' | 'POSTS' | 'PLANS' | 'GIFTS' | 'DESIGN' | 'SEO'>('LEADS');
 
   // Lead filter
   const [leadStatusFilter, setLeadStatusFilter] = useState<string>('ALL');
@@ -53,6 +60,57 @@ export const AdminDashboard: React.FC = () => {
   // Plan Editor Modal / Form State
   const [editingPlan, setEditingPlan] = useState<Partial<InternetPlan> | null>(null);
   const [isPlanModalOpen, setIsPlanModalOpen] = useState(false);
+
+  // Appliance Editor Modal / Form State
+  const [editingAppliance, setEditingAppliance] = useState<Partial<ApplianceItem> | null>(null);
+  const [isApplianceModalOpen, setIsApplianceModalOpen] = useState(false);
+
+  // Image File Upload Handler
+  const handleImageFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 8 * 1024 * 1024) {
+        alert('이미지 파일 크기는 8MB 이하로 업로드해주세요.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (uploadEvent) => {
+        if (uploadEvent.target?.result) {
+          setEditingAppliance(prev => ({
+            ...prev,
+            image: uploadEvent.target?.result as string
+          }));
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Save Appliance / Gift
+  const handleSaveAppliance = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingAppliance?.name || !editingAppliance?.image) {
+      alert('사은품 이름과 이미지(사진)를 등록해주세요.');
+      return;
+    }
+
+    if (editingAppliance.id) {
+      updateAppliance(editingAppliance.id, editingAppliance);
+    } else {
+      addAppliance({
+        category: editingAppliance.category || 'health',
+        brand: editingAppliance.brand || '공식정품',
+        name: editingAppliance.name,
+        specs: editingAppliance.specs || '',
+        tag: editingAppliance.tag || '인기사은품',
+        isPopular: !!editingAppliance.isPopular,
+        image: editingAppliance.image
+      });
+    }
+
+    setIsApplianceModalOpen(false);
+    setEditingAppliance(null);
+  };
 
   // Save Post
   const handleSavePost = (e: React.FormEvent) => {
@@ -157,8 +215,9 @@ export const AdminDashboard: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-2">
           {[
             { id: 'LEADS', label: `상담 신청 내역 (${leads.length})`, icon: Users },
+            { id: 'GIFTS', label: `🎁 사은품/가전 사진·목록 관리 (${appliances.length})`, icon: Gift },
             { id: 'POSTS', label: `게시글 작성/관리 (${posts.length})`, icon: FileText },
-            { id: 'PLANS', label: `요금제/사은품 관리 (${plans.length})`, icon: DollarSign },
+            { id: 'PLANS', label: `요금제 관리 (${plans.length})`, icon: DollarSign },
             { id: 'DESIGN', label: '디자인 & 커스터마이징', icon: Palette },
             { id: 'SEO', label: 'SEO & 소셜 미디어 도구', icon: Globe },
           ].map((tab) => {
@@ -286,6 +345,102 @@ export const AdminDashboard: React.FC = () => {
                   )}
                 </tbody>
               </table>
+            </div>
+          </div>
+        )}
+
+        {/* TAB: APPLIANCES & GIFTS MANAGEMENT */}
+        {activeTab === 'GIFTS' && (
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-slate-950 p-4 rounded-xl border border-slate-800 gap-3">
+              <div>
+                <h2 className="text-base font-bold text-white flex items-center gap-2">
+                  <Gift className="w-4 h-4 text-amber-400" />
+                  <span>사은품 & 최신가전 목록 및 사진 관리</span>
+                </h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  사진을 내 PC/모바일에서 파일 선택으로 직접 업로드하거나 URL을 넣어 바로 변경할 수 있습니다.
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  setEditingAppliance({
+                    category: 'health',
+                    brand: '공식정품',
+                    name: '',
+                    specs: '',
+                    tag: '인기 사은품',
+                    isPopular: false,
+                    image: ''
+                  });
+                  setIsApplianceModalOpen(true);
+                }}
+                className="bg-amber-400 hover:bg-amber-300 text-slate-950 px-4 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-md shrink-0"
+              >
+                <Plus className="w-4 h-4" />
+                <span>새 사은품 등록</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {appliances.map((item) => (
+                <div
+                  key={item.id}
+                  className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="relative h-44 bg-slate-900 border-b border-slate-800">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=600&q=80';
+                        }}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute top-2 left-2 bg-slate-950/90 text-amber-400 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-amber-400/30">
+                        {item.brand}
+                      </div>
+                      {item.isPopular && (
+                        <div className="absolute top-2 right-2 bg-amber-400 text-slate-950 text-[11px] font-black px-2 py-0.5 rounded-full">
+                          {item.tag}
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-4 space-y-1.5">
+                      <div className="text-[11px] font-extrabold text-amber-400 uppercase">
+                        {item.category === 'health' ? '건강기능식품 / 선물세트' : '최신 가전 / 대형TV'}
+                      </div>
+                      <h3 className="text-sm font-bold text-white line-clamp-1">{item.name}</h3>
+                      <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">{item.specs}</p>
+                    </div>
+                  </div>
+
+                  <div className="p-4 pt-0 flex items-center justify-end gap-2">
+                    <button
+                      onClick={() => {
+                        setEditingAppliance(item);
+                        setIsApplianceModalOpen(true);
+                      }}
+                      className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-400 rounded-lg text-xs font-bold transition-colors flex items-center gap-1"
+                    >
+                      <Edit className="w-3.5 h-3.5" />
+                      <span>사진 / 내용 수정</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (confirm(`'${item.name}' 사은품을 삭제하시겠습니까?`)) {
+                          deleteAppliance(item.id);
+                        }
+                      }}
+                      className="p-1.5 bg-slate-900 hover:bg-red-950 text-slate-400 hover:text-red-400 rounded-lg transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -848,6 +1003,205 @@ export const AdminDashboard: React.FC = () => {
                   className="px-6 py-2 bg-amber-400 text-slate-950 font-black rounded-xl text-xs"
                 >
                   저장하기
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+        {/* PLAN EDIT MODAL END */}
+
+        {/* APPLIANCE / GIFT EDIT MODAL */}
+        {isApplianceModalOpen && editingAppliance && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+            <form
+              onSubmit={handleSaveAppliance}
+              className="bg-slate-950 border-2 border-amber-400 rounded-2xl p-6 max-w-lg w-full space-y-4 text-white my-8"
+            >
+              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 className="text-base font-black text-amber-400 flex items-center gap-2">
+                  <Gift className="w-5 h-5 text-amber-400" />
+                  <span>{editingAppliance.id ? '사은품 사진 & 정보 수정' : '새 사은품 등록'}</span>
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setIsApplianceModalOpen(false)}
+                  className="p-1 hover:bg-slate-800 rounded-lg text-slate-400"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">분류</label>
+                  <select
+                    value={editingAppliance.category || 'health'}
+                    onChange={(e) => setEditingAppliance({ ...editingAppliance, category: e.target.value as any })}
+                    className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                  >
+                    <option value="health">건강기능식품 / 선물세트</option>
+                    <option value="appliance">최신 가전 / 대형TV / 라이프</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">브랜드/제조사</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="예: KGC인삼공사, 삼성전자, LG전자"
+                    value={editingAppliance.brand || ''}
+                    onChange={(e) => setEditingAppliance({ ...editingAppliance, brand: e.target.value })}
+                    className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1">사은품 상품명</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="예: 정관장 에브리타임 30포 [쇼핑백 증정]"
+                  value={editingAppliance.name || ''}
+                  onChange={(e) => setEditingAppliance({ ...editingAppliance, name: e.target.value })}
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1">상품 스펙 / 세부 특징 설명</label>
+                <textarea
+                  rows={2}
+                  placeholder="예: 6년근 100% 프리미엄 홍삼농축액 / 면역력 증진 & 피로 개선"
+                  value={editingAppliance.specs || ''}
+                  onChange={(e) => setEditingAppliance({ ...editingAppliance, specs: e.target.value })}
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                />
+              </div>
+
+              {/* IMAGE SELECTION BOX */}
+              <div className="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-3">
+                <label className="block text-xs font-black text-amber-400 flex items-center gap-1.5">
+                  <ImageIcon className="w-4 h-4" />
+                  <span>사은품 사진 설정 (파일 업로드 OR 인터넷 URL)</span>
+                </label>
+
+                {/* Preview Box */}
+                {editingAppliance.image && (
+                  <div className="relative h-40 bg-slate-950 rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
+                    <img
+                      src={editingAppliance.image}
+                      alt="Preview"
+                      className="max-h-full max-w-full object-contain"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=600&q=80';
+                      }}
+                    />
+                    <div className="absolute top-2 right-2 bg-emerald-500 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded-full">
+                      미리보기 적용중
+                    </div>
+                  </div>
+                )}
+
+                {/* File Upload Button */}
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1 font-bold">
+                    방법 1. 내 PC / 스마트폰에서 사진 파일 직접 선택하기
+                  </label>
+                  <label className="cursor-pointer bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 hover:border-amber-400/50 rounded-xl p-2.5 flex items-center justify-center gap-2 text-xs font-extrabold transition-all">
+                    <Upload className="w-4 h-4 text-amber-400" />
+                    <span>내 컴퓨터/모바일에서 이미지 파일 선택...</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleImageFileUpload}
+                    />
+                  </label>
+                </div>
+
+                {/* URL Input */}
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1 font-bold">
+                    방법 2. 인터넷 이미지 주소(URL) 직접 입력하기
+                  </label>
+                  <input
+                    type="url"
+                    placeholder="https://..."
+                    value={editingAppliance.image || ''}
+                    onChange={(e) => setEditingAppliance({ ...editingAppliance, image: e.target.value })}
+                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white placeholder-slate-600"
+                  />
+                </div>
+
+                {/* Preset Suggestions */}
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1.5 font-bold">
+                    빠른 대표 예시 사진 추천 선택:
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { label: '정관장 홍삼', url: 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?auto=format&fit=crop&w=800&q=80' },
+                      { label: '오쏘몰 비타민', url: 'https://images.unsplash.com/photo-1550572017-edf9833a92b2?auto=format&fit=crop&w=800&q=80' },
+                      { label: '유산균', url: 'https://images.unsplash.com/photo-1616671285428-912fdd332f14?auto=format&fit=crop&w=800&q=80' },
+                      { label: '삼성 TV', url: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=800&q=80' },
+                      { label: 'LG 스탠바이미', url: 'https://images.unsplash.com/photo-1547082299-de196ea013d6?auto=format&fit=crop&w=800&q=80' },
+                      { label: '건조기', url: 'https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&w=800&q=80' },
+                      { label: '로봇청소기', url: 'https://images.unsplash.com/photo-1558317374-067fb5f30001?auto=format&fit=crop&w=800&q=80' }
+                    ].map((preset, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setEditingAppliance({ ...editingAppliance, image: preset.url })}
+                        className="px-2 py-1 bg-slate-950 hover:bg-amber-400/20 text-[11px] text-slate-300 border border-slate-800 rounded-lg"
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">배지 태그</label>
+                  <input
+                    type="text"
+                    placeholder="예: 건강 선물 1위, BEST 1위"
+                    value={editingAppliance.tag || ''}
+                    onChange={(e) => setEditingAppliance({ ...editingAppliance, tag: e.target.value })}
+                    className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                  />
+                </div>
+
+                <div className="flex items-center pt-5">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={!!editingAppliance.isPopular}
+                      onChange={(e) => setEditingAppliance({ ...editingAppliance, isPopular: e.target.checked })}
+                      className="rounded bg-slate-900 border-slate-700 text-amber-400 focus:ring-0"
+                    />
+                    <span className="text-xs text-slate-200 font-extrabold">인기 강추 사은품 지정</span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setIsApplianceModalOpen(false)}
+                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-bold text-slate-300"
+                >
+                  취소
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-xl text-xs shadow-md"
+                >
+                  사은품 저장하기
                 </button>
               </div>
             </form>

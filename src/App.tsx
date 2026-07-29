@@ -84,6 +84,7 @@ function MainApp() {
         onOpenConsultation={handleOpenConsultation}
         activeSection={activeSection}
         setActiveSection={setActiveSection}
+        onOpenAdminAuth={() => setIsAdminAuthOpen(true)}
       />
       <Hero onOpenConsultation={handleOpenConsultation} />
       <LiveTicker />

@@ -1,4 +1,4 @@
-import { SiteConfig, InternetPlan, Post, ConsultationLead, CustomerReview, TickerItem } from '../types';
+import { SiteConfig, InternetPlan, Post, ConsultationLead, CustomerReview, TickerItem, ApplianceItem } from '../types';
 
 export const initialSiteConfig: SiteConfig = {
   siteName: '엔에이지네트워크',
@@ -424,4 +424,87 @@ export const initialTickerItems: TickerItem[] = [
   { id: '6', location: '경남 김해시', name: '한*우님', carrier: 'LGU+', plan: '500M+TV', giftAmount: '47만원', timeAgo: '25분 전' },
   { id: '7', location: '경북 구미시', name: '강*훈님', carrier: 'KT', plan: '100M+TV', giftAmount: '38만원', timeAgo: '32분 전' },
   { id: '8', location: '경남 진주시', name: '윤*서님', carrier: 'SKT', plan: '500M+TV', giftAmount: '47만원', timeAgo: '41분 전' }
+];
+
+export const initialAppliances: ApplianceItem[] = [
+  {
+    id: 'health-jungkwanjang',
+    category: 'health',
+    brand: 'KGC인삼공사 정품',
+    name: '정관장 에브리타임 오리지널 10ml 30포 [쇼핑백 동봉]',
+    specs: '6년근 100% 프리미엄 홍삼농축액 / 면역력 증진 & 피로 개선 / 전용 쇼핑백 동봉',
+    tag: '건강 선물 1위',
+    isPopular: true,
+    image: 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    id: 'health-orthomol',
+    category: 'health',
+    brand: '동아제약 공식수입 정품',
+    name: '동아제약 오쏘몰 이뮨 30일분',
+    specs: '독일 프리미엄 멀티비타민 / 비타민A·C·E·K·아이언 종합배합 / 활력 충전',
+    tag: '인기 건강기능식품',
+    isPopular: true,
+    image: 'https://images.unsplash.com/photo-1550572017-edf9833a92b2?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    id: 'health-chimhyang',
+    category: 'health',
+    brand: '종근당건강 공식정품',
+    name: '종근당건강 락토핏 생유산균 골드 2g 50포',
+    specs: '대한민국 1등 유산균 / LACTO-5X™ 특허제법 / 온가족 장건강 2g x 50포',
+    tag: '유산균 1위',
+    isPopular: true,
+    image: 'https://images.unsplash.com/photo-1616671285428-912fdd332f14?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    id: 'samsung-tv-65',
+    category: 'appliance',
+    brand: '삼성전자 정품',
+    name: '삼성 65인치 4K 크리스탈 UHD TV',
+    specs: '65인치 (163cm) / 4K UHD / 스마트 TV / 슬림 베젤',
+    tag: 'BEST 1위 사은품',
+    isPopular: false,
+    image: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    id: 'lg-stanbyME',
+    category: 'appliance',
+    brand: 'LG전자 정품',
+    name: 'LG 스탠바이미 (27Art10)',
+    specs: '27인치 풀HD / 무선 이동식 스크린 / 터치스크린 / 무빙휠',
+    tag: '초인기 대세 가전',
+    isPopular: false,
+    image: 'https://images.unsplash.com/photo-1547082299-de196ea013d6?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    id: 'lg-dryer-9kg',
+    category: 'appliance',
+    brand: 'LG전자 정품',
+    name: 'LG 트롬 인버터 리빙 건조기 9kg',
+    specs: '듀얼 인버터 히트펌프 / 위생 살균 / 스마트케어 기능',
+    tag: '주부 추천 1위',
+    isPopular: false,
+    image: 'https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    id: 'samsung-robot-vacuum',
+    category: 'appliance',
+    brand: '삼성전자 정품',
+    name: '삼성 비스포크 제트 봇 AI 로봇청소기',
+    specs: '스마트 자율주행 / 먼지비움 청정스테이션 / 음성인식',
+    tag: '프리미엄 신제품',
+    isPopular: false,
+    image: 'https://images.unsplash.com/photo-1558317374-067fb5f30001?auto=format&fit=crop&w=800&q=80'
+  },
+  {
+    id: 'nintendo-switch-oled',
+    category: 'appliance',
+    brand: '한국닌텐도 정품',
+    name: '닌텐도 스위치 OLED 스페셜 패키지',
+    specs: '7.0인치 OLED 화면 / 휴대용 & TV 연결 겸용 / 인기 타이틀 포함',
+    tag: '가족 인기 최고',
+    isPopular: false,
+    image: 'https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?auto=format&fit=crop&w=800&q=80'
+  }
 ];

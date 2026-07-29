@@ -1,12 +1,13 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { SiteConfig, InternetPlan, Post, ConsultationLead, CustomerReview, TickerItem } from '../types';
+import { SiteConfig, InternetPlan, Post, ConsultationLead, CustomerReview, TickerItem, ApplianceItem } from '../types';
 import {
   initialSiteConfig,
   initialPlans,
   initialPosts,
   initialReviews,
   initialLeads,
-  initialTickerItems
+  initialTickerItems,
+  initialAppliances
 } from '../data/initialData';
 
 interface SiteContextType {
@@ -16,12 +17,18 @@ interface SiteContextType {
   leads: ConsultationLead[];
   reviews: CustomerReview[];
   tickerItems: TickerItem[];
+  appliances: ApplianceItem[];
   isAdmin: boolean;
   setIsAdmin: (val: boolean) => void;
   
   // Customizer & Site Config Actions
   updateSiteConfig: (newConfig: Partial<SiteConfig>) => void;
   resetAllData: () => void;
+
+  // Appliance / Gift Actions
+  addAppliance: (appliance: Omit<ApplianceItem, 'id'>) => void;
+  updateAppliance: (id: string, updated: Partial<ApplianceItem>) => void;
+  deleteAppliance: (id: string) => void;
 
   // Post Actions
   addPost: (post: Omit<Post, 'id' | 'views' | 'date'>) => void;
@@ -48,7 +55,8 @@ const STORAGE_KEYS = {
   PLANS: 'nag_plans_v1',
   POSTS: 'nag_posts_v2',
   LEADS: 'nag_leads_v1',
-  REVIEWS: 'nag_reviews_v2'
+  REVIEWS: 'nag_reviews_v2',
+  APPLIANCES: 'nag_appliances_v1'
 };
 
 const SiteContext = createContext<SiteContextType | undefined>(undefined);
@@ -99,6 +107,15 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   });
 
+  const [appliances, setAppliances] = useState<ApplianceItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.APPLIANCES);
+      return saved ? JSON.parse(saved) : initialAppliances;
+    } catch {
+      return initialAppliances;
+    }
+  });
+
   const [tickerItems] = useState<TickerItem[]>(initialTickerItems);
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
 
@@ -123,6 +140,10 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(reviews));
   }, [reviews]);
 
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.APPLIANCES, JSON.stringify(appliances));
+  }, [appliances]);
+
   // Actions
   const updateSiteConfig = (newConfig: Partial<SiteConfig>) => {
     setSiteConfig((prev) => ({ ...prev, ...newConfig }));
@@ -134,7 +155,24 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setPosts(initialPosts);
     setLeads(initialLeads);
     setReviews(initialReviews);
+    setAppliances(initialAppliances);
     localStorage.clear();
+  };
+
+  const addAppliance = (itemData: Omit<ApplianceItem, 'id'>) => {
+    const newItem: ApplianceItem = {
+      ...itemData,
+      id: 'appliance-' + Date.now()
+    };
+    setAppliances((prev) => [...prev, newItem]);
+  };
+
+  const updateAppliance = (id: string, updated: Partial<ApplianceItem>) => {
+    setAppliances((prev) => prev.map((a) => (a.id === id ? { ...a, ...updated } : a)));
+  };
+
+  const deleteAppliance = (id: string) => {
+    setAppliances((prev) => prev.filter((a) => a.id !== id));
   };
 
   const addPost = (newPostData: Omit<Post, 'id' | 'views' | 'date'>) => {
@@ -240,10 +278,14 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
         leads,
         reviews,
         tickerItems,
+        appliances,
         isAdmin,
         setIsAdmin,
         updateSiteConfig,
         resetAllData,
+        addAppliance,
+        updateAppliance,
+        deleteAppliance,
         addPost,
         updatePost,
         deletePost,

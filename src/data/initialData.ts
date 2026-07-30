@@ -6,6 +6,15 @@ import lactofitImg from '../assets/images/lactofit_gold.jpg';
 import samsungTvImg from '../assets/images/samsung_tv_65.jpg';
 import lgDryerImg from '../assets/images/lg_dryer_9kg.jpg';
 
+export const applianceImageMap: Record<string, string> = {
+  'health-jungkwanjang': jungkwanjangImg,
+  'health-orthomol': orthomolImg,
+  'health-chimhyang': lactofitImg,
+  'samsung-tv-65': samsungTvImg,
+  'lg-stanbyME': lgStanbyMeImg,
+  'lg-dryer-9kg': lgDryerImg,
+};
+
 export const initialSiteConfig: SiteConfig = {
   siteName: '엔에이지네트워크',
   tagline: '인터넷 & TV 가입 최대 현금 OR 최신 가전·건강기능식품 100% 지원',

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Tv, Sparkles, Check, Gift, Truck, ShieldCheck, ArrowRight, Laptop, Flame } from 'lucide-react';
 import { useSiteContext } from '../context/SiteContext';
+import { applianceImageMap } from '../data/initialData';
 
 interface HomeApplianceSectionProps {
   onOpenConsultationWithGift?: (giftName: string) => void;
@@ -104,27 +105,35 @@ export const HomeApplianceSection: React.FC<HomeApplianceSectionProps> = ({
 
         {/* Appliance Product Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredItems.map((item) => (
-            <div
-              key={item.id}
-              className={`bg-white rounded-2xl border transition-all duration-300 hover:shadow-xl overflow-hidden flex flex-col justify-between ${
-                item.isPopular
-                  ? 'border-2 border-amber-400 ring-2 ring-amber-400/20'
-                  : 'border-slate-200'
-              }`}
-            >
-              <div>
-                {/* Product Image Box */}
-                <div className="relative h-48 bg-slate-100 overflow-hidden group">
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = item.fallbackImage || 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=600&q=80';
-                    }}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
+          {filteredItems.map((item) => {
+            const mappedImg = applianceImageMap[item.id];
+            const displayImage = mappedImg || item.image;
+
+            return (
+              <div
+                key={item.id}
+                className={`bg-white rounded-2xl border transition-all duration-300 hover:shadow-xl overflow-hidden flex flex-col justify-between ${
+                  item.isPopular
+                    ? 'border-2 border-amber-400 ring-2 ring-amber-400/20'
+                    : 'border-slate-200'
+                }`}
+              >
+                <div>
+                  {/* Product Image Box */}
+                  <div className="relative h-48 bg-slate-100 overflow-hidden group">
+                    <img
+                      src={displayImage}
+                      alt={item.name}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        if (mappedImg) {
+                          e.currentTarget.src = mappedImg;
+                        } else if (item.fallbackImage) {
+                          e.currentTarget.src = item.fallbackImage;
+                        }
+                      }}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
                   <div className="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md text-amber-400 text-xs font-extrabold px-3 py-1 rounded-full border border-amber-400/40">
                     {item.brand}
                   </div>
@@ -165,7 +174,8 @@ export const HomeApplianceSection: React.FC<HomeApplianceSectionProps> = ({
                 </button>
               </div>
             </div>
-          ))}
+          );
+        })}
         </div>
 
         {/* Bottom Banner callout */}

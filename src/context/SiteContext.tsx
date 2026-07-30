@@ -7,7 +7,8 @@ import {
   initialReviews,
   initialLeads,
   initialTickerItems,
-  initialAppliances
+  initialAppliances,
+  applianceImageMap
 } from '../data/initialData';
 
 interface SiteContextType {
@@ -116,20 +117,12 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.APPLIANCES);
       if (saved) {
-        const parsed = JSON.parse(saved);
-        // If cached appliances contain outdated unsplash URLs or unencoded Korean filenames, reset to initialAppliances
-        const hasOutdatedUrls = parsed.some((item: any) => 
-          !item.image || 
-          item.image.includes('unsplash.com') || 
-          /[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/.test(item.image) ||
-          item.image.includes('lactofit_gold_178') ||
-          item.image.includes('user_photo')
-        );
-        if (hasOutdatedUrls) {
-          localStorage.setItem(STORAGE_KEYS.APPLIANCES, JSON.stringify(initialAppliances));
-          return initialAppliances;
-        }
-        return parsed;
+        const parsed: ApplianceItem[] = JSON.parse(saved);
+        // Ensure mapped image assets take precedence over cached paths
+        return parsed.map((item) => ({
+          ...item,
+          image: applianceImageMap[item.id] || item.image
+        }));
       }
       return initialAppliances;
     } catch {
@@ -174,8 +167,12 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
             localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(res.data.reviews));
           }
           if (res.data.appliances) {
-            setAppliances(res.data.appliances);
-            localStorage.setItem(STORAGE_KEYS.APPLIANCES, JSON.stringify(res.data.appliances));
+            const sanitizedAppliances = res.data.appliances.map((item: ApplianceItem) => ({
+              ...item,
+              image: applianceImageMap[item.id] || item.image
+            }));
+            setAppliances(sanitizedAppliances);
+            localStorage.setItem(STORAGE_KEYS.APPLIANCES, JSON.stringify(sanitizedAppliances));
           }
         }
       })

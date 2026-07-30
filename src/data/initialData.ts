@@ -1,8 +1,8 @@
 import { SiteConfig, InternetPlan, Post, ConsultationLead, CustomerReview, TickerItem, ApplianceItem } from '../types';
 import lgStanbyMeImg from '../assets/images/lg_stanbyme_real_1785377236297.jpg';
-import jungkwanjangImg from '../assets/images/jungkwanjang_everytime_1785377776741.jpg';
-import orthomolImg from '../assets/images/orthomol_immun_1785377791898.jpg';
-import lactofitImg from '../assets/images/lactofit_gold_1785377804495.jpg';
+import jungkwanjangImg from '../assets/images/jungkwanjang_everytime_user_photo_1785378385955.jpg';
+import orthomolImg from '../assets/images/orthomol_immun_user_photo_1785378465161.jpg';
+import lactofitImg from '../assets/images/lactofit_gold_user_photo_1785378524576.jpg';
 
 export const initialSiteConfig: SiteConfig = {
   siteName: '엔에이지네트워크',

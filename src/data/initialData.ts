@@ -1,10 +1,10 @@
 import { SiteConfig, InternetPlan, Post, ConsultationLead, CustomerReview, TickerItem, ApplianceItem } from '../types';
-import lgStanbyMeImg from '../assets/images/lg_stanbyme_original.jpg';
-import jungkwanjangImg from '../assets/images/jungkwanjang_original.jpeg';
-import orthomolImg from '../assets/images/orthomol_original.jpg';
-import lactofitImg from '../assets/images/lactofit_original.jpg';
-import samsungTvImg from '../assets/images/samsung_tv_original.jpg';
-import lgDryerImg from '../assets/images/lg_dryer_original.jpg';
+import lgStanbyMeImg from '../assets/images/lg_stanbyme.jpg';
+import jungkwanjangImg from '../assets/images/jungkwanjang_everytime.jpeg';
+import orthomolImg from '../assets/images/orthomol_immun.jpg';
+import lactofitImg from '../assets/images/lactofit_gold.jpg';
+import samsungTvImg from '../assets/images/samsung_tv_65.jpg';
+import lgDryerImg from '../assets/images/lg_dryer_9kg.jpg';
 
 export const initialSiteConfig: SiteConfig = {
   siteName: '엔에이지네트워크',

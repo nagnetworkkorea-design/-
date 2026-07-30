@@ -115,7 +115,23 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [appliances, setAppliances] = useState<ApplianceItem[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.APPLIANCES);
-      return saved ? JSON.parse(saved) : initialAppliances;
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        // If cached appliances contain outdated unsplash URLs or unencoded Korean filenames, reset to initialAppliances
+        const hasOutdatedUrls = parsed.some((item: any) => 
+          !item.image || 
+          item.image.includes('unsplash.com') || 
+          /[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/.test(item.image) ||
+          item.image.includes('lactofit_gold_178') ||
+          item.image.includes('user_photo')
+        );
+        if (hasOutdatedUrls) {
+          localStorage.setItem(STORAGE_KEYS.APPLIANCES, JSON.stringify(initialAppliances));
+          return initialAppliances;
+        }
+        return parsed;
+      }
+      return initialAppliances;
     } catch {
       return initialAppliances;
     }

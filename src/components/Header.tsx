@@ -83,12 +83,12 @@ export const Header: React.FC<HeaderProps> = ({ onOpenConsultation, activeSectio
           </div>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden lg:flex items-center gap-3 xl:gap-5 ml-3 lg:ml-5 xl:ml-6 mr-auto shrink-0">
+          <nav className="hidden lg:flex items-center gap-2.5 lg:gap-3 xl:gap-4 ml-3 lg:ml-4 xl:ml-5 mr-auto shrink-0">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item.id)}
-                className={`text-sm xl:text-base font-bold transition-colors relative py-2 whitespace-nowrap break-keep shrink-0 ${
+                className={`text-xs lg:text-sm xl:text-[15px] font-bold transition-colors relative py-2 px-0.5 whitespace-nowrap break-keep shrink-0 ${
                   activeSection === item.id
                     ? 'text-slate-950 font-extrabold'
                     : 'text-slate-600 hover:text-slate-950'

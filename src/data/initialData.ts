@@ -1,10 +1,10 @@
 import { SiteConfig, InternetPlan, Post, ConsultationLead, CustomerReview, TickerItem, ApplianceItem } from '../types';
-import lgStanbyMeImg from '../assets/images/lg_stanbyme_final.jpg';
-import jungkwanjangImg from '../assets/images/jungkwanjang_final.jpg';
-import orthomolImg from '../assets/images/orthomol_final.jpg';
-import lactofitImg from '../assets/images/lactofit_final.jpg';
-import samsungTvImg from '../assets/images/samsung_tv_final.jpg';
-import lgDryerImg from '../assets/images/lg_dryer_final.jpg';
+import lgStanbyMeImg from '../assets/images/lg_stanbyme.jpg';
+import jungkwanjangImg from '../assets/images/jungkwanjang.jpg';
+import orthomolImg from '../assets/images/orthomol.jpg';
+import lactofitImg from '../assets/images/lactofit.jpg';
+import samsungTvImg from '../assets/images/samsung_tv.jpg';
+import lgDryerImg from '../assets/images/lg_dryer.jpg';
 
 export const applianceImageMap: Record<string, string> = {
   'health-jungkwanjang': jungkwanjangImg,

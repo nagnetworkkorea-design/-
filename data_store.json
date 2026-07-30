@@ -30,7 +30,7 @@
     "naverVerificationTag": "<meta name=\"naver-site-verification\" content=\"nag_network_naver_verify_key\" />",
     "googleVerificationTag": "<meta name=\"google-site-verification\" content=\"nag_network_google_verify_key\" />"
   },
-  "updatedAt": "2026-07-30T03:17:02.801Z",
+  "updatedAt": "2026-07-30T03:25:47.579Z",
   "posts": [
     {
       "id": "post-1",
@@ -343,7 +343,7 @@
       "specs": "6년근 100% 프리미엄 홍삼농축액 / 면역력 증진 & 피로 개선 / 전용 쇼핑백 동봉",
       "tag": "건강 선물 1위",
       "isPopular": true,
-      "image": "/images/jungkwanjang_final.jpg"
+      "image": "/images/jungkwanjang.jpg"
     },
     {
       "id": "health-orthomol",
@@ -353,7 +353,7 @@
       "specs": "독일 프리미엄 멀티비타민 / 비타민A·C·E·K·아이언 종합배합 / 활력 충전",
       "tag": "인기 건강기능식품",
       "isPopular": true,
-      "image": "/images/orthomol_final.jpg"
+      "image": "/images/orthomol.jpg"
     },
     {
       "id": "health-chimhyang",
@@ -363,7 +363,7 @@
       "specs": "대한민국 1등 유산균 / LACTO-5X™ 특허제법 / 온가족 장건강 2g x 50포",
       "tag": "유산균 1위",
       "isPopular": true,
-      "image": "/images/lactofit_final.jpg"
+      "image": "/images/lactofit.jpg"
     },
     {
       "id": "samsung-tv-65",
@@ -373,7 +373,7 @@
       "specs": "65인치 (163cm) / 4K UHD / 스마트 TV / 슬림 베젤",
       "tag": "BEST 1위 사은품",
       "isPopular": false,
-      "image": "/images/samsung_tv_final.jpg"
+      "image": "/images/samsung_tv.jpg"
     },
     {
       "id": "lg-stanbyME",
@@ -383,7 +383,7 @@
       "specs": "27인치 풀HD / 무선 이동식 스크린 / 터치스크린 / 무빙휠",
       "tag": "초인기 대세 가전",
       "isPopular": false,
-      "image": "/images/lg_stanbyme_final.jpg"
+      "image": "/images/lg_stanbyme.jpg"
     },
     {
       "id": "lg-dryer-9kg",
@@ -393,7 +393,7 @@
       "specs": "듀얼 인버터 히트펌프 / 위생 살균 / 스마트케어 기능",
       "tag": "주부 추천 1위",
       "isPopular": false,
-      "image": "/images/lg_dryer_final.jpg"
+      "image": "/images/lg_dryer.jpg"
     },
     {
       "id": "samsung-robot-vacuum",

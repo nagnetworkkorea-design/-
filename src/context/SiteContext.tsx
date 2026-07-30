@@ -47,6 +47,7 @@ interface SiteContextType {
 
   // Review Actions
   addReview: (review: Omit<CustomerReview, 'id' | 'date' | 'verified'>) => void;
+  updateReview: (id: string, updated: Partial<CustomerReview>) => void;
   deleteReview: (id: string) => void;
 }
 
@@ -119,29 +120,63 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [tickerItems] = useState<TickerItem[]>(initialTickerItems);
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
 
-  // Sync with LocalStorage
+  // Initial Sync from Backend Server Store (/api/store)
+  useEffect(() => {
+    fetch('/api/store')
+      .then((res) => res.json())
+      .then((res) => {
+        if (res.success && res.data) {
+          if (res.data.siteConfig) setSiteConfig(res.data.siteConfig);
+          if (res.data.plans) setPlans(res.data.plans);
+          if (res.data.posts) setPosts(res.data.posts);
+          if (res.data.leads) setLeads(res.data.leads);
+          if (res.data.reviews) setReviews(res.data.reviews);
+          if (res.data.appliances) setAppliances(res.data.appliances);
+        }
+      })
+      .catch((err) => {
+        console.warn('Backend store fetch fallback:', err);
+      });
+  }, []);
+
+  // Helper function to sync with backend server
+  const saveToServer = (dataToSync: Record<string, any>) => {
+    fetch('/api/store', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dataToSync)
+    }).catch((err) => console.error('Save to server error:', err));
+  };
+
+  // Sync with LocalStorage & Server
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(siteConfig));
+    saveToServer({ siteConfig });
   }, [siteConfig]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(plans));
+    saveToServer({ plans });
   }, [plans]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(posts));
+    saveToServer({ posts });
   }, [posts]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(leads));
+    saveToServer({ leads });
   }, [leads]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(reviews));
+    saveToServer({ reviews });
   }, [reviews]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.APPLIANCES, JSON.stringify(appliances));
+    saveToServer({ appliances });
   }, [appliances]);
 
   // Actions
@@ -265,6 +300,10 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setReviews((prev) => [newReview, ...prev]);
   };
 
+  const updateReview = (id: string, updated: Partial<CustomerReview>) => {
+    setReviews((prev) => prev.map((r) => (r.id === id ? { ...r, ...updated } : r)));
+  };
+
   const deleteReview = (id: string) => {
     setReviews((prev) => prev.filter((r) => r.id !== id));
   };
@@ -296,6 +335,7 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateLeadStatus,
         deleteLead,
         addReview,
+        updateReview,
         deleteReview
       }}
     >

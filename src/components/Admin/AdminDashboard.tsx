@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useSiteContext } from '../../context/SiteContext';
-import { Post, InternetPlan, ConsultationLead, CategoryType, CarrierType, SpeedType, ApplianceItem } from '../../types';
+import { Post, InternetPlan, ConsultationLead, CategoryType, CarrierType, SpeedType, ApplianceItem, CustomerReview } from '../../types';
 import {
   FileText,
   DollarSign,
@@ -22,7 +22,8 @@ import {
   Sparkles,
   Gift,
   Upload,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Star
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {
@@ -41,6 +42,10 @@ export const AdminDashboard: React.FC = () => {
     addAppliance,
     updateAppliance,
     deleteAppliance,
+    reviews,
+    addReview,
+    updateReview,
+    deleteReview,
     leads,
     updateLeadStatus,
     deleteLead,
@@ -48,7 +53,7 @@ export const AdminDashboard: React.FC = () => {
     setIsAdmin
   } = useSiteContext();
 
-  const [activeTab, setActiveTab] = useState<'LEADS' | 'POSTS' | 'PLANS' | 'GIFTS' | 'DESIGN' | 'SEO'>('LEADS');
+  const [activeTab, setActiveTab] = useState<'LEADS' | 'REVIEWS' | 'GIFTS' | 'POSTS' | 'PLANS' | 'DESIGN' | 'SEO'>('LEADS');
 
   // Lead filter
   const [leadStatusFilter, setLeadStatusFilter] = useState<string>('ALL');
@@ -64,6 +69,58 @@ export const AdminDashboard: React.FC = () => {
   // Appliance Editor Modal / Form State
   const [editingAppliance, setEditingAppliance] = useState<Partial<ApplianceItem> | null>(null);
   const [isApplianceModalOpen, setIsApplianceModalOpen] = useState(false);
+
+  // Review Editor Modal / Form State
+  const [editingReview, setEditingReview] = useState<Partial<CustomerReview> | null>(null);
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+
+  // Review Image File Upload Handler
+  const handleReviewImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 8 * 1024 * 1024) {
+        alert('이미지 파일 크기는 8MB 이하로 업로드해주세요.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (uploadEvent) => {
+        if (uploadEvent.target?.result) {
+          setEditingReview(prev => ({
+            ...prev,
+            imageUrl: uploadEvent.target?.result as string
+          }));
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Save Review
+  const handleSaveReview = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingReview?.author || !editingReview?.title || !editingReview?.content) {
+      alert('성함/지역, 후기 제목, 후기 내용을 입력해주세요.');
+      return;
+    }
+
+    if (editingReview.id) {
+      updateReview(editingReview.id, editingReview);
+    } else {
+      addReview({
+        author: editingReview.author,
+        carrier: (editingReview.carrier as CarrierType) || 'LGU+',
+        planName: editingReview.planName || '인터넷+TV 프리미엄',
+        rating: Number(editingReview.rating) || 5,
+        title: editingReview.title,
+        content: editingReview.content,
+        cashReceived: editingReview.cashReceived || '470,000원 당일 입금 완료',
+        imageUrl: editingReview.imageUrl
+      });
+    }
+
+    setIsReviewModalOpen(false);
+    setEditingReview(null);
+  };
 
   // Image File Upload Handler
   const handleImageFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -215,6 +272,7 @@ export const AdminDashboard: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-2">
           {[
             { id: 'LEADS', label: `상담 신청 내역 (${leads.length})`, icon: Users },
+            { id: 'REVIEWS', label: `⭐ 100% 당일 입금 증명 후기 (${reviews.length})`, icon: Star },
             { id: 'GIFTS', label: `🎁 사은품/가전 사진·목록 관리 (${appliances.length})`, icon: Gift },
             { id: 'POSTS', label: `게시글 작성/관리 (${posts.length})`, icon: FileText },
             { id: 'PLANS', label: `요금제 관리 (${plans.length})`, icon: DollarSign },
@@ -345,6 +403,112 @@ export const AdminDashboard: React.FC = () => {
                   )}
                 </tbody>
               </table>
+            </div>
+          </div>
+        )}
+
+        {/* TAB: REVIEWS MANAGEMENT (생생한 100% 당일 입금 증명 후기) */}
+        {activeTab === 'REVIEWS' && (
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-slate-950 p-4 rounded-xl border border-slate-800 gap-3">
+              <div>
+                <h2 className="text-base font-bold text-white flex items-center gap-2">
+                  <Star className="w-4 h-4 text-amber-400" />
+                  <span>생생한 100% 당일 입금 증명 후기 관리</span>
+                </h2>
+                <p className="text-xs text-slate-400 mt-1">
+                  메인 화면의 입금 증명 후기글과 영수증/증명 사진을 자유롭게 추가, 수정, 삭제하실 수 있습니다.
+                </p>
+              </div>
+
+              <button
+                onClick={() => {
+                  setEditingReview({
+                    author: '',
+                    carrier: 'LGU+',
+                    planName: '500M + TV 프리미엄',
+                    rating: 5,
+                    title: '',
+                    content: '',
+                    cashReceived: '470,000원 당일 입금 완료',
+                    imageUrl: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=800&q=80'
+                  });
+                  setIsReviewModalOpen(true);
+                }}
+                className="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-black transition-all shadow-md flex items-center gap-1.5"
+              >
+                <Plus className="w-4 h-4" />
+                <span>+ 입금 증명 후기 직접 등록</span>
+              </button>
+            </div>
+
+            {/* Reviews Cards List */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {reviews.map((rev) => (
+                <div
+                  key={rev.id}
+                  className="bg-slate-950 border border-slate-800 rounded-xl p-5 flex flex-col justify-between space-y-3 relative group"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                      <div className="flex items-center gap-2">
+                        <span className="font-extrabold text-amber-400 text-sm">{rev.author}</span>
+                        <span className="bg-slate-800 text-slate-300 text-[10px] font-bold px-2 py-0.5 rounded">
+                          {rev.carrier} | {rev.planName}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => {
+                            setEditingReview(rev);
+                            setIsReviewModalOpen(true);
+                          }}
+                          className="px-2.5 py-1 bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-slate-300 rounded-lg text-xs font-extrabold transition-colors flex items-center gap-1"
+                        >
+                          <Edit className="w-3 h-3" />
+                          <span>수정</span>
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (confirm('이 입금 증명 후기를 삭제하시겠습니까?')) deleteReview(rev.id);
+                          }}
+                          className="px-2.5 py-1 bg-slate-800 hover:bg-red-900 hover:text-white text-slate-400 rounded-lg text-xs font-extrabold transition-colors flex items-center gap-1"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                          <span>삭제</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs">
+                      <div className="flex text-amber-400">
+                        {Array.from({ length: rev.rating }).map((_, i) => (
+                          <Star key={i} className="w-3.5 h-3.5 fill-amber-400" />
+                        ))}
+                      </div>
+                      <span className="text-slate-400 font-mono text-[11px]">{rev.date}</span>
+                    </div>
+
+                    <h3 className="font-extrabold text-white text-sm">"{rev.title}"</h3>
+                    <p className="text-xs text-slate-300 line-clamp-3 leading-relaxed">{rev.content}</p>
+
+                    <div className="bg-slate-900 border border-slate-800 rounded-lg p-2 flex items-center justify-between text-xs">
+                      <span className="text-slate-400">수령 사은품:</span>
+                      <span className="text-amber-400 font-extrabold">{rev.cashReceived}</span>
+                    </div>
+
+                    {rev.imageUrl && (
+                      <div className="mt-2 rounded-lg overflow-hidden border border-slate-800 bg-slate-900 h-36">
+                        <img
+                          src={rev.imageUrl}
+                          alt={rev.title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -1202,6 +1366,189 @@ export const AdminDashboard: React.FC = () => {
                   className="px-6 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-xl text-xs shadow-md"
                 >
                   사은품 저장하기
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* REVIEW EDITOR MODAL */}
+        {isReviewModalOpen && editingReview && (
+          <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+            <form
+              onSubmit={handleSaveReview}
+              className="bg-slate-950 border-2 border-amber-400 rounded-2xl p-6 max-w-xl w-full space-y-4 shadow-2xl my-8 animate-fade-in"
+            >
+              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 className="text-base font-black text-white flex items-center gap-2">
+                  <Star className="w-4 h-4 text-amber-400" />
+                  <span>{editingReview.id ? '입금 증명 후기 수정' : '새 입금 증명 후기 직접 등록'}</span>
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setIsReviewModalOpen(false)}
+                  className="text-slate-400 hover:text-white"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">성함 / 지역</label>
+                  <input
+                    type="text"
+                    placeholder="예: 김*우 (부산 해운대)"
+                    value={editingReview.author || ''}
+                    onChange={(e) => setEditingReview({ ...editingReview, author: e.target.value })}
+                    required
+                    className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">통신사</label>
+                  <select
+                    value={editingReview.carrier || 'LGU+'}
+                    onChange={(e) => setEditingReview({ ...editingReview, carrier: e.target.value as any })}
+                    className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white font-bold"
+                  >
+                    <option value="SKT">SKT</option>
+                    <option value="KT">KT</option>
+                    <option value="LGU+">LGU+</option>
+                    <option value="Skylife">Skylife</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">가입 요금제 명</label>
+                  <input
+                    type="text"
+                    placeholder="예: 500M + TV 프리미엄"
+                    value={editingReview.planName || ''}
+                    onChange={(e) => setEditingReview({ ...editingReview, planName: e.target.value })}
+                    className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">수령 사은품 / 입금액</label>
+                  <input
+                    type="text"
+                    placeholder="예: 470,000원 당일 입금 완료"
+                    value={editingReview.cashReceived || ''}
+                    onChange={(e) => setEditingReview({ ...editingReview, cashReceived: e.target.value })}
+                    className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1">별점</label>
+                <div className="flex items-center gap-1 bg-slate-900 border border-slate-800 p-2 rounded-xl">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      type="button"
+                      key={star}
+                      onClick={() => setEditingReview({ ...editingReview, rating: star })}
+                      className="p-1 focus:outline-none"
+                    >
+                      <Star
+                        className={`w-5 h-5 ${
+                          star <= (editingReview.rating || 5) ? 'text-amber-400 fill-amber-400' : 'text-slate-700'
+                        }`}
+                      />
+                    </button>
+                  ))}
+                  <span className="text-xs font-bold text-amber-400 ml-2">{editingReview.rating || 5}점</span>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1">후기 제목</label>
+                <input
+                  type="text"
+                  placeholder="후기 제목을 입력하세요"
+                  value={editingReview.title || ''}
+                  onChange={(e) => setEditingReview({ ...editingReview, title: e.target.value })}
+                  required
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1">후기 상세 내용</label>
+                <textarea
+                  rows={3}
+                  placeholder="후기 내용을 입력하세요."
+                  value={editingReview.content || ''}
+                  onChange={(e) => setEditingReview({ ...editingReview, content: e.target.value })}
+                  required
+                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
+                />
+              </div>
+
+              {/* Image Upload & URL */}
+              <div className="space-y-2">
+                <label className="block text-xs font-bold text-slate-300">
+                  입금/개통 증명 사진 (파일 업로드 또는 이미지 URL)
+                </label>
+                
+                <div className="flex items-center gap-2">
+                  <label className="flex items-center gap-1.5 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold cursor-pointer border border-slate-700 transition-colors">
+                    <Upload className="w-3.5 h-3.5 text-amber-400" />
+                    <span>사진 파일 선택</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleReviewImageUpload}
+                      className="hidden"
+                    />
+                  </label>
+                  <span className="text-xs text-slate-500">또는</span>
+                  <input
+                    type="url"
+                    placeholder="이미지 URL 입력 (https://...)"
+                    value={editingReview.imageUrl || ''}
+                    onChange={(e) => setEditingReview({ ...editingReview, imageUrl: e.target.value })}
+                    className="flex-1 bg-slate-900 border border-slate-800 rounded-xl p-2 text-xs text-white"
+                  />
+                </div>
+
+                {editingReview.imageUrl && (
+                  <div className="mt-2 border border-slate-800 rounded-xl overflow-hidden bg-slate-900 p-1 flex items-center gap-3">
+                    <img
+                      src={editingReview.imageUrl}
+                      alt="증명 미리보기"
+                      className="w-20 h-14 object-cover rounded-lg"
+                    />
+                    <div className="flex-1 text-[11px] text-slate-400 truncate">
+                      증명 사진 미리보기
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setEditingReview({ ...editingReview, imageUrl: '' })}
+                      className="text-xs text-red-400 hover:underline px-2"
+                    >
+                      삭제
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setIsReviewModalOpen(false)}
+                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-bold text-slate-300"
+                >
+                  취소
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-xl text-xs shadow-md"
+                >
+                  후기 저장하기
                 </button>
               </div>
             </form>

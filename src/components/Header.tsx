@@ -73,10 +73,10 @@ export const Header: React.FC<HeaderProps> = ({ onOpenConsultation, activeSectio
           <div className="flex items-center gap-3 cursor-pointer group shrink-0" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
             <NagLogo className="w-10 h-10 sm:w-12 sm:h-12 transition-transform duration-200 group-hover:scale-105" />
             <div>
-              <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                <span>{siteConfig.siteName}</span>
-                <span className="text-xs font-bold px-2.5 py-0.5 bg-amber-100 text-amber-800 rounded-full border border-amber-300/60 whitespace-nowrap">
-                  공식 중개 대리점
+              <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2 flex-wrap">
+                <span className="break-keep">{siteConfig.siteName}</span>
+                <span className="text-xs font-bold px-2.5 py-0.5 bg-amber-100 text-amber-800 rounded-full border border-amber-300/60 whitespace-nowrap break-keep">
+                  통신 3사 공식 총판점
                 </span>
               </div>
             </div>

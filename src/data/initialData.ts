@@ -1,5 +1,8 @@
 import { SiteConfig, InternetPlan, Post, ConsultationLead, CustomerReview, TickerItem, ApplianceItem } from '../types';
 import lgStanbyMeImg from '../assets/images/lg_stanbyme_real_1785377236297.jpg';
+import jungkwanjangImg from '../assets/images/jungkwanjang_everytime_1785377776741.jpg';
+import orthomolImg from '../assets/images/orthomol_immun_1785377791898.jpg';
+import lactofitImg from '../assets/images/lactofit_gold_1785377804495.jpg';
 
 export const initialSiteConfig: SiteConfig = {
   siteName: '엔에이지네트워크',
@@ -436,7 +439,7 @@ export const initialAppliances: ApplianceItem[] = [
     specs: '6년근 100% 프리미엄 홍삼농축액 / 면역력 증진 & 피로 개선 / 전용 쇼핑백 동봉',
     tag: '건강 선물 1위',
     isPopular: true,
-    image: 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?auto=format&fit=crop&w=800&q=80'
+    image: jungkwanjangImg
   },
   {
     id: 'health-orthomol',
@@ -446,7 +449,7 @@ export const initialAppliances: ApplianceItem[] = [
     specs: '독일 프리미엄 멀티비타민 / 비타민A·C·E·K·아이언 종합배합 / 활력 충전',
     tag: '인기 건강기능식품',
     isPopular: true,
-    image: 'https://images.unsplash.com/photo-1550572017-edf9833a92b2?auto=format&fit=crop&w=800&q=80'
+    image: orthomolImg
   },
   {
     id: 'health-chimhyang',
@@ -456,7 +459,7 @@ export const initialAppliances: ApplianceItem[] = [
     specs: '대한민국 1등 유산균 / LACTO-5X™ 특허제법 / 온가족 장건강 2g x 50포',
     tag: '유산균 1위',
     isPopular: true,
-    image: 'https://images.unsplash.com/photo-1616671285428-912fdd332f14?auto=format&fit=crop&w=800&q=80'
+    image: lactofitImg
   },
   {
     id: 'samsung-tv-65',

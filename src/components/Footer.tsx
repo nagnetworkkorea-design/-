@@ -51,12 +51,12 @@ export const Footer: React.FC = () => {
               <NagLogo className="w-10 h-10" />
               <span className="text-amber-400">{siteConfig.siteName}</span>
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed font-normal">
-              엔에이지네트워크는 방송통신위원회 가이드라인을 철저히 준수하는 SK, KT, LGU+, 스카이라이프 공식 가입 중개 대리점입니다. 고객님의 통신 요금 절감과 정직한 사은품 지급을 최우선으로 합니다.
+            <p className="text-xs text-slate-400 leading-relaxed font-normal break-keep">
+              엔에이지네트워크는 방송통신위원회 가이드라인을 철저히 준수하는 SK, KT, LGU+, 스카이라이프 공식 통신 총판점입니다. 고객님의 통신 요금 절감과 정직한 사은품 지급을 최우선으로 합니다.
             </p>
           </div>
 
-          <div className="md:col-span-7 space-y-2 text-xs text-slate-400 leading-relaxed border-t md:border-t-0 border-slate-800 pt-4 md:pt-0">
+          <div className="md:col-span-7 space-y-2 text-xs text-slate-400 leading-relaxed border-t md:border-t-0 border-slate-800 pt-4 md:pt-0 break-keep">
             <div className="font-bold text-slate-200 mb-2">사업자 정보 안내</div>
             <p>상호명: {siteConfig.companyName} | 대표자: {siteConfig.ceoName}</p>
             <p>사업자등록번호: {siteConfig.bizRegistrationNo} | 통신판매업신고: {siteConfig.telecomBizNo}</p>

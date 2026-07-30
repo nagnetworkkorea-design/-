@@ -43,10 +43,10 @@ export const CarrierTabs: React.FC<CarrierTabsProps> = ({ onSelectPlan }) => {
             <Sparkles className="w-3.5 h-3.5" />
             <span>2026년 최신 공식 요금표</span>
           </div>
-          <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight break-keep leading-snug">
             통신사별 요금 및 당일 사은품 한눈에 비교하기
           </h2>
-          <p className="text-sm sm:text-base text-slate-600 font-medium max-w-2xl mx-auto">
+          <p className="text-xs sm:text-sm md:text-base text-slate-600 font-medium max-w-2xl mx-auto break-keep leading-relaxed">
             원하시는 통신사와 인터넷 속도를 선택하시면 맞춤형 최고 사은품 혜택을 실시간 확인하실 수 있습니다.
           </p>
         </div>

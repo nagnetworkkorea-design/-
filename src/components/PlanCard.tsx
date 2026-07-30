@@ -47,25 +47,25 @@ export const PlanCard: React.FC<PlanCardProps> = ({ plan, onSelectPlan }) => {
 
         {/* Plan Title */}
         <div>
-          <h3 className="text-xl font-black text-slate-900 tracking-tight leading-snug">
+          <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight leading-snug break-keep">
             {plan.name}
           </h3>
-          <p className="text-xs text-slate-500 font-medium mt-1 flex items-center gap-1">
-            <Tv className="w-3.5 h-3.5 text-slate-400" />
+          <p className="text-xs text-slate-500 font-medium mt-1 flex items-center gap-1 break-keep">
+            <Tv className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <span>TV: {plan.tvChannels}</span>
           </p>
         </div>
 
         {/* High Highlight: Cash Gift Box (Vibrant Deep Yellow Accent) */}
         <div className="bg-amber-400/15 border-2 border-amber-400 rounded-xl p-4 text-slate-900 space-y-1 relative">
-          <div className="text-xs font-black text-amber-800 flex items-center gap-1 uppercase tracking-wider">
-            <Gift className="w-4 h-4 text-amber-600" />
+          <div className="text-xs font-black text-amber-800 flex items-center gap-1 uppercase tracking-wider break-keep">
+            <Gift className="w-4 h-4 text-amber-600 shrink-0" />
             <span>사은품 지원 혜택</span>
           </div>
           <div className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight">
             {(plan.cashGift / 10000).toLocaleString()}만원
           </div>
-          <p className="text-xs font-bold text-slate-800">{plan.giftDetails}</p>
+          <p className="text-xs font-bold text-slate-800 break-keep">{plan.giftDetails}</p>
         </div>
 
         {/* Monthly Fee */}

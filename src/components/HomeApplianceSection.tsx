@@ -37,11 +37,11 @@ export const HomeApplianceSection: React.FC<HomeApplianceSectionProps> = ({
             <span>최신 가전 & 건강기능식품 사은품 100% 지원</span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight break-keep leading-snug">
             현금 지원 OR <span className="text-amber-600 underline decoration-amber-400 underline-offset-4">최신 가전 · 건강기능식품</span> 100% 혜택 증정!
           </h2>
 
-          <p className="text-slate-600 text-sm sm:text-base font-medium max-w-2xl mx-auto leading-relaxed break-keep">
+          <p className="text-slate-600 text-xs sm:text-sm md:text-base font-medium max-w-2xl mx-auto leading-relaxed break-keep">
             인터넷 + TV 신규 가입 시, 당일 현금 지원금 또는 삼성·LG 최신 가전제품, 정관장 홍삼 및 건강기능식품 선물세트 중 원하시는 혜택을 100% 지원해 드립니다.
           </p>
         </div>
@@ -139,16 +139,16 @@ export const HomeApplianceSection: React.FC<HomeApplianceSectionProps> = ({
 
                 {/* Content */}
                 <div className="p-5 space-y-3">
-                  <h3 className="text-lg font-black text-slate-900 tracking-tight leading-snug">
+                  <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-snug break-keep">
                     {item.name}
                   </h3>
 
-                  <p className="text-xs text-slate-500 font-medium leading-relaxed bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                  <p className="text-xs text-slate-500 font-medium leading-relaxed bg-slate-50 p-2.5 rounded-lg border border-slate-100 break-keep">
                     {item.specs}
                   </p>
 
-                  <div className="flex items-center gap-1 text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-md border border-amber-200/60">
-                    <Check className="w-3.5 h-3.5 text-amber-600" />
+                  <div className="flex items-center gap-1 text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-md border border-amber-200/60 break-keep">
+                    <Check className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                     <span>인터넷+TV 결합가입 시 100% 무상 증정 대상</span>
                   </div>
                 </div>
@@ -171,24 +171,24 @@ export const HomeApplianceSection: React.FC<HomeApplianceSectionProps> = ({
         {/* Bottom Banner callout */}
         <div className="mt-10 bg-gradient-to-r from-slate-900 via-slate-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white border-2 border-amber-400/80 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-1.5 text-center md:text-left">
-            <div className="inline-flex items-center gap-1.5 text-amber-400 text-xs font-black uppercase tracking-wider">
-              <Gift className="w-4 h-4" />
+            <div className="inline-flex items-center gap-1.5 text-amber-400 text-xs font-black uppercase tracking-wider break-keep">
+              <Gift className="w-4 h-4 shrink-0" />
               <span>원하시는 가전 모델이나 건강기능식품이 있으신가요?</span>
             </div>
-            <h3 className="text-xl sm:text-2xl font-black text-white">
+            <h3 className="text-lg sm:text-2xl font-black text-white break-keep leading-snug">
               삼성/LG 최신 가전 & 정관장 등 건강기능식품 맞춤 사은품 상담 가능!
             </h3>
-            <p className="text-xs text-slate-300">
+            <p className="text-xs text-slate-300 break-keep leading-relaxed">
               전문 상담사가 희망하시는 품목 및 브랜드를 확인 후 최선의 맞춤 지원 혜택을 안내해 드립니다.
             </p>
           </div>
 
           <button
             onClick={() => handleSelectGift('원하는 가전/건강기능식품 맞춤 상담')}
-            className="shrink-0 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-6 py-3.5 rounded-xl shadow-lg transition-all flex items-center gap-2 text-sm"
+            className="shrink-0 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-6 py-3.5 rounded-xl shadow-lg transition-all flex items-center gap-2 text-xs sm:text-sm whitespace-nowrap break-keep"
           >
             <span>맞춤 사은품 상담 신청</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4 shrink-0" />
           </button>
         </div>
       </div>

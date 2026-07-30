@@ -53,12 +53,12 @@ export const Hero: React.FC<HeroProps> = ({ onOpenConsultation }) => {
             </div>
 
             {/* Headline */}
-            <h1 className="text-base sm:text-2xl md:text-3xl lg:text-[32px] font-black text-slate-900 leading-snug tracking-tight whitespace-nowrap overflow-hidden text-ellipsis">
+            <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-[32px] font-black text-slate-900 leading-snug tracking-tight break-keep">
               {siteConfig.heroBannerTitle}
             </h1>
 
             {/* Subtext */}
-            <p className="text-base sm:text-lg text-slate-600 font-medium leading-relaxed max-w-2xl">
+            <p className="text-sm sm:text-base md:text-lg text-slate-600 font-medium leading-relaxed max-w-2xl break-keep">
               {siteConfig.heroBannerSub}
             </p>
 

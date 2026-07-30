@@ -23,7 +23,9 @@ import {
   Gift,
   Upload,
   Image as ImageIcon,
-  Star
+  Star,
+  Save,
+  CheckCircle2
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {
@@ -50,10 +52,26 @@ export const AdminDashboard: React.FC = () => {
     updateLeadStatus,
     deleteLead,
     resetAllData,
+    saveAllToServer,
     setIsAdmin
   } = useSiteContext();
 
   const [activeTab, setActiveTab] = useState<'LEADS' | 'REVIEWS' | 'GIFTS' | 'POSTS' | 'PLANS' | 'DESIGN' | 'SEO'>('LEADS');
+  const [isSavingServer, setIsSavingServer] = useState(false);
+  const [saveSuccessMsg, setSaveSuccessMsg] = useState(false);
+
+  const handleSaveAllToServer = async () => {
+    setIsSavingServer(true);
+    setSaveSuccessMsg(false);
+    const success = await saveAllToServer();
+    setIsSavingServer(false);
+    if (success) {
+      setSaveSuccessMsg(true);
+      setTimeout(() => setSaveSuccessMsg(false), 4000);
+    } else {
+      alert('서버 저장 중 오류가 발생했습니다. 다시 시도해주세요.');
+    }
+  };
 
   // Lead filter
   const [leadStatusFilter, setLeadStatusFilter] = useState<string>('ALL');
@@ -250,14 +268,24 @@ export const AdminDashboard: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={handleSaveAllToServer}
+              disabled={isSavingServer}
+              className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 text-slate-950 font-black rounded-xl text-xs transition-all shadow-lg flex items-center gap-1.5 border border-emerald-400"
+            >
+              <Save className="w-4 h-4" />
+              <span>{isSavingServer ? '서버 저장 중...' : '💾 수정한 설정 전체 서버 저장하기'}</span>
+            </button>
+
             <button
               onClick={resetAllData}
-              className="px-3.5 py-2 bg-slate-800 hover:bg-red-950 hover:text-red-300 text-slate-300 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border border-slate-700"
+              className="px-3 py-2 bg-slate-800 hover:bg-red-950 hover:text-red-300 text-slate-300 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border border-slate-700"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>초기 샘플 데이터 복원</span>
             </button>
+
             <button
               onClick={() => setIsAdmin(false)}
               className="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl text-xs font-black transition-all shadow-md flex items-center gap-1.5"
@@ -267,6 +295,19 @@ export const AdminDashboard: React.FC = () => {
             </button>
           </div>
         </div>
+
+        {/* Save Success Banner */}
+        {saveSuccessMsg && (
+          <div className="bg-emerald-950/90 border-2 border-emerald-500 text-emerald-200 p-4 rounded-xl flex items-center gap-3 animate-fade-in shadow-2xl">
+            <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
+            <div>
+              <p className="font-extrabold text-sm">모든 수정사항이 중앙 서버 데이터베이스에 성공적으로 저장되었습니다!</p>
+              <p className="text-xs text-emerald-300/80 mt-0.5">
+                이제 다른 컴퓨터, 모바일 휴대폰, 스마트기기로 접속하셔도 방금 수정한 고객센터 번호, 사은품 사진, 입금 후기 등의 최신 데이터가 그대로 보입니다.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Dashboard Tabs */}
         <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-2">

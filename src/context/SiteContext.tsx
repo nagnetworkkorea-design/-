@@ -20,10 +20,12 @@ interface SiteContextType {
   appliances: ApplianceItem[];
   isAdmin: boolean;
   setIsAdmin: (val: boolean) => void;
+  isLoadedFromServer: boolean;
   
   // Customizer & Site Config Actions
   updateSiteConfig: (newConfig: Partial<SiteConfig>) => void;
   resetAllData: () => void;
+  saveAllToServer: () => Promise<boolean>;
 
   // Appliance / Gift Actions
   addAppliance: (appliance: Omit<ApplianceItem, 'id'>) => void;
@@ -119,6 +121,7 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [tickerItems] = useState<TickerItem[]>(initialTickerItems);
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [isLoadedFromServer, setIsLoadedFromServer] = useState<boolean>(false);
 
   // Initial Sync from Backend Server Store (/api/store)
   useEffect(() => {
@@ -126,16 +129,37 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .then((res) => res.json())
       .then((res) => {
         if (res.success && res.data) {
-          if (res.data.siteConfig) setSiteConfig(res.data.siteConfig);
-          if (res.data.plans) setPlans(res.data.plans);
-          if (res.data.posts) setPosts(res.data.posts);
-          if (res.data.leads) setLeads(res.data.leads);
-          if (res.data.reviews) setReviews(res.data.reviews);
-          if (res.data.appliances) setAppliances(res.data.appliances);
+          if (res.data.siteConfig) {
+            setSiteConfig(res.data.siteConfig);
+            localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(res.data.siteConfig));
+          }
+          if (res.data.plans) {
+            setPlans(res.data.plans);
+            localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(res.data.plans));
+          }
+          if (res.data.posts) {
+            setPosts(res.data.posts);
+            localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(res.data.posts));
+          }
+          if (res.data.leads) {
+            setLeads(res.data.leads);
+            localStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(res.data.leads));
+          }
+          if (res.data.reviews) {
+            setReviews(res.data.reviews);
+            localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(res.data.reviews));
+          }
+          if (res.data.appliances) {
+            setAppliances(res.data.appliances);
+            localStorage.setItem(STORAGE_KEYS.APPLIANCES, JSON.stringify(res.data.appliances));
+          }
         }
       })
       .catch((err) => {
         console.warn('Backend store fetch fallback:', err);
+      })
+      .finally(() => {
+        setIsLoadedFromServer(true);
       });
   }, []);
 
@@ -148,36 +172,76 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }).catch((err) => console.error('Save to server error:', err));
   };
 
-  // Sync with LocalStorage & Server
+  // Explicit Save All to Server Function for Admin
+  const saveAllToServer = async (): Promise<boolean> => {
+    try {
+      const payload = {
+        siteConfig,
+        plans,
+        posts,
+        leads,
+        reviews,
+        appliances
+      };
+      const res = await fetch('/api/store', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) {
+        // Also sync local storage
+        localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(siteConfig));
+        localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(plans));
+        localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(posts));
+        localStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(leads));
+        localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(reviews));
+        localStorage.setItem(STORAGE_KEYS.APPLIANCES, JSON.stringify(appliances));
+        return true;
+      }
+      return false;
+    } catch (err) {
+      console.error('saveAllToServer error:', err);
+      return false;
+    }
+  };
+
+  // Sync with LocalStorage & Server (Only AFTER initial server load completes)
   useEffect(() => {
+    if (!isLoadedFromServer) return;
     localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(siteConfig));
     saveToServer({ siteConfig });
-  }, [siteConfig]);
+  }, [siteConfig, isLoadedFromServer]);
 
   useEffect(() => {
+    if (!isLoadedFromServer) return;
     localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(plans));
     saveToServer({ plans });
-  }, [plans]);
+  }, [plans, isLoadedFromServer]);
 
   useEffect(() => {
+    if (!isLoadedFromServer) return;
     localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(posts));
     saveToServer({ posts });
-  }, [posts]);
+  }, [posts, isLoadedFromServer]);
 
   useEffect(() => {
+    if (!isLoadedFromServer) return;
     localStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(leads));
     saveToServer({ leads });
-  }, [leads]);
+  }, [leads, isLoadedFromServer]);
 
   useEffect(() => {
+    if (!isLoadedFromServer) return;
     localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(reviews));
     saveToServer({ reviews });
-  }, [reviews]);
+  }, [reviews, isLoadedFromServer]);
 
   useEffect(() => {
+    if (!isLoadedFromServer) return;
     localStorage.setItem(STORAGE_KEYS.APPLIANCES, JSON.stringify(appliances));
     saveToServer({ appliances });
-  }, [appliances]);
+  }, [appliances, isLoadedFromServer]);
 
   // Actions
   const updateSiteConfig = (newConfig: Partial<SiteConfig>) => {
@@ -320,8 +384,10 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
         appliances,
         isAdmin,
         setIsAdmin,
+        isLoadedFromServer,
         updateSiteConfig,
         resetAllData,
+        saveAllToServer,
         addAppliance,
         updateAppliance,
         deleteAppliance,

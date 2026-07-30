@@ -56,12 +56,12 @@ interface SiteContextType {
 }
 
 const STORAGE_KEYS = {
-  CONFIG: 'nag_site_config_v4',
-  PLANS: 'nag_plans_v1',
-  POSTS: 'nag_posts_v2',
-  LEADS: 'nag_leads_v1',
-  REVIEWS: 'nag_reviews_v2',
-  APPLIANCES: 'nag_appliances_v1'
+  CONFIG: 'nag_site_config_v5',
+  PLANS: 'nag_plans_v2',
+  POSTS: 'nag_posts_v3',
+  LEADS: 'nag_leads_v2',
+  REVIEWS: 'nag_reviews_v3',
+  APPLIANCES: 'nag_appliances_v2'
 };
 
 const SiteContext = createContext<SiteContextType | undefined>(undefined);

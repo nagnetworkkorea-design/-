@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Phone, MessageCircle, ShieldCheck, Settings, Menu, X, ArrowRight, Zap } from 'lucide-react';
+import { Phone, MessageCircle, ShieldCheck, Menu, X, ArrowRight, Zap } from 'lucide-react';
 import { useSiteContext } from '../context/SiteContext';
 import { NagLogo } from './NagLogo';
 
@@ -7,11 +7,10 @@ interface HeaderProps {
   onOpenConsultation: () => void;
   activeSection: string;
   setActiveSection: (section: string) => void;
-  onOpenAdminAuth?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onOpenConsultation, activeSection, setActiveSection, onOpenAdminAuth }) => {
-  const { siteConfig, isAdmin, setIsAdmin } = useSiteContext();
+export const Header: React.FC<HeaderProps> = ({ onOpenConsultation, activeSection, setActiveSection }) => {
+  const { siteConfig } = useSiteContext();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems = [
@@ -58,32 +57,11 @@ export const Header: React.FC<HeaderProps> = ({ onOpenConsultation, activeSectio
               href={siteConfig.kakaoUrl}
               target="_blank"
               rel="noreferrer"
-              className="hidden sm:flex items-center gap-1 text-slate-300 hover:text-amber-300 transition-colors"
+              className="flex items-center gap-1 text-slate-300 hover:text-amber-300 transition-colors"
             >
               <MessageCircle className="w-3.5 h-3.5 text-yellow-400" />
               <span>카톡 1:1 상담</span>
             </a>
-            <span className="text-slate-700">|</span>
-
-            {/* Admin Login / Exit Button */}
-            {isAdmin ? (
-              <button
-                onClick={() => setIsAdmin(false)}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300 transition-all shadow-sm"
-              >
-                <Settings className="w-3.5 h-3.5" />
-                <span>관리자 모드 종료</span>
-              </button>
-            ) : (
-              <button
-                onClick={onOpenAdminAuth}
-                className="flex items-center gap-1 text-slate-400 hover:text-amber-400 text-xs font-medium transition-colors"
-                title="관리자 로그인"
-              >
-                <Settings className="w-3.5 h-3.5" />
-                <span>관리자</span>
-              </button>
-            )}
           </div>
         </div>
       </div>

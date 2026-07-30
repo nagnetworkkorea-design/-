@@ -1,11 +1,12 @@
 import { SiteConfig, InternetPlan, Post, ConsultationLead, CustomerReview, TickerItem, ApplianceItem } from '../types';
+import lgStanbyMeImg from '../assets/images/lg_stanbyme_real_1785377236297.jpg';
 
 export const initialSiteConfig: SiteConfig = {
   siteName: '엔에이지네트워크',
   tagline: '인터넷 & TV 가입 최대 현금 OR 최신 가전·건강기능식품 100% 지원',
   subTagline: '통신사별 최저가 요금 비교부터 현금 지원금, 최신 프리미엄 가전 및 명품 건강기능식품 사은품 혜택까지 한눈에!',
-  phone: '1833-8820',
-  operatingHours: '평일 09:00 ~ 19:00 / 토요일 09:00 ~ 15:00 (일요일/공휴일 휴무)',
+  phone: '070-4570-3263',
+  operatingHours: '평일 09:00 ~ 18:00 (토,일요일/공휴일 휴무)',
   kakaoId: '엔에이지네트워크',
   kakaoUrl: 'https://pf.kakao.com',
   naverBlogUrl: 'https://blog.naver.com',
@@ -22,9 +23,9 @@ export const initialSiteConfig: SiteConfig = {
   maxCashBadgeText: '전국 최대 현금 지원 & 최신 가전 · 건강기능식품 100% 혜택 지원',
 
   // Business Information
-  companyName: '(주)엔에이지네트워크',
-  ceoName: '김현우',
-  bizRegistrationNo: '214-88-99120',
+  companyName: '엔에이지네트워크',
+  ceoName: '황준서',
+  bizRegistrationNo: '743-05-03701',
   telecomBizNo: '제 2022-경북칠곡-0176호',
   address: '경상북도 칠곡군 석적읍 북중리 3길 70',
   email: 'nag.network.korea@gmail.com',
@@ -474,8 +475,8 @@ export const initialAppliances: ApplianceItem[] = [
     name: 'LG 스탠바이미 (27Art10)',
     specs: '27인치 풀HD / 무선 이동식 스크린 / 터치스크린 / 무빙휠',
     tag: '초인기 대세 가전',
-    isPopular: false,
-    image: 'https://images.unsplash.com/photo-1547082299-de196ea013d6?auto=format&fit=crop&w=800&q=80'
+    isPopular: true,
+    image: lgStanbyMeImg
   },
   {
     id: 'lg-dryer-9kg',

@@ -1,8 +1,10 @@
 import { SiteConfig, InternetPlan, Post, ConsultationLead, CustomerReview, TickerItem, ApplianceItem } from '../types';
-import lgStanbyMeImg from '../assets/images/lg_stanbyme_real_1785377236297.jpg';
-import jungkwanjangImg from '../assets/images/jungkwanjang_everytime_user_photo_1785378385955.jpg';
-import orthomolImg from '../assets/images/orthomol_immun_user_photo_1785378465161.jpg';
-import lactofitImg from '../assets/images/lactofit_gold_exact_photo_1785379063935.jpg';
+import lgStanbyMeImg from '../assets/images/lg_stanbyme_original.jpg';
+import jungkwanjangImg from '../assets/images/jungkwanjang_original.jpeg';
+import orthomolImg from '../assets/images/orthomol_original.jpg';
+import lactofitImg from '../assets/images/lactofit_original.jpg';
+import samsungTvImg from '../assets/images/samsung_tv_original.jpg';
+import lgDryerImg from '../assets/images/lg_dryer_original.jpg';
 
 export const initialSiteConfig: SiteConfig = {
   siteName: '엔에이지네트워크',
@@ -469,7 +471,7 @@ export const initialAppliances: ApplianceItem[] = [
     specs: '65인치 (163cm) / 4K UHD / 스마트 TV / 슬림 베젤',
     tag: 'BEST 1위 사은품',
     isPopular: false,
-    image: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=800&q=80'
+    image: samsungTvImg
   },
   {
     id: 'lg-stanbyME',
@@ -489,7 +491,7 @@ export const initialAppliances: ApplianceItem[] = [
     specs: '듀얼 인버터 히트펌프 / 위생 살균 / 스마트케어 기능',
     tag: '주부 추천 1위',
     isPopular: false,
-    image: 'https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&w=800&q=80'
+    image: lgDryerImg
   },
   {
     id: 'samsung-robot-vacuum',

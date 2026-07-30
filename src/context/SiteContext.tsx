@@ -25,7 +25,9 @@ interface SiteContextType {
   // Customizer & Site Config Actions
   updateSiteConfig: (newConfig: Partial<SiteConfig>) => void;
   resetAllData: () => void;
-  saveAllToServer: () => Promise<boolean>;
+  saveAllToServer: () => Promise<{ success: boolean; isStaticHost?: boolean }>;
+  exportAllDataJSON: () => void;
+  importAllDataJSON: (importedData: any) => boolean;
 
   // Appliance / Gift Actions
   addAppliance: (appliance: Omit<ApplianceItem, 'id'>) => void;
@@ -126,9 +128,15 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Initial Sync from Backend Server Store (/api/store)
   useEffect(() => {
     fetch('/api/store')
-      .then((res) => res.json())
       .then((res) => {
-        if (res.success && res.data) {
+        const contentType = res.headers.get('content-type') || '';
+        if (res.ok && contentType.includes('application/json')) {
+          return res.json();
+        }
+        return null;
+      })
+      .then((res) => {
+        if (res && res.success && res.data) {
           if (res.data.siteConfig) {
             setSiteConfig(res.data.siteConfig);
             localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(res.data.siteConfig));
@@ -169,11 +177,27 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(dataToSync)
-    }).catch((err) => console.error('Save to server error:', err));
+    })
+      .then((res) => {
+        const contentType = res.headers.get('content-type') || '';
+        if (res.ok && contentType.includes('application/json')) {
+          return res.json();
+        }
+        return null;
+      })
+      .catch((err) => console.warn('Save to server silent fallback:', err));
   };
 
   // Explicit Save All to Server Function for Admin
-  const saveAllToServer = async (): Promise<boolean> => {
+  const saveAllToServer = async (): Promise<{ success: boolean; isStaticHost?: boolean }> => {
+    // LocalStorage sync always
+    localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(siteConfig));
+    localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(plans));
+    localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(posts));
+    localStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(leads));
+    localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(reviews));
+    localStorage.setItem(STORAGE_KEYS.APPLIANCES, JSON.stringify(appliances));
+
     try {
       const payload = {
         siteConfig,
@@ -188,20 +212,59 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      const data = await res.json();
-      if (data.success) {
-        // Also sync local storage
-        localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(siteConfig));
-        localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(plans));
-        localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(posts));
-        localStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(leads));
-        localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(reviews));
-        localStorage.setItem(STORAGE_KEYS.APPLIANCES, JSON.stringify(appliances));
-        return true;
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
+        const data = await res.json();
+        return { success: !!data.success };
+      } else {
+        // Static hosting like Netlify (where /api/store is rewriten to index.html)
+        return { success: true, isStaticHost: true };
       }
-      return false;
     } catch (err) {
-      console.error('saveAllToServer error:', err);
+      console.warn('saveAllToServer static fallback:', err);
+      return { success: true, isStaticHost: true };
+    }
+  };
+
+  // Export JSON backup file
+  const exportAllDataJSON = () => {
+    const data = {
+      siteConfig,
+      plans,
+      posts,
+      leads,
+      reviews,
+      appliances
+    };
+    const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify(data, null, 2))}`;
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute('href', jsonString);
+    downloadAnchor.setAttribute('download', `nag_network_site_backup_${new Date().toISOString().split('T')[0]}.json`);
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+  };
+
+  // Import JSON backup file
+  const importAllDataJSON = (importedData: any): boolean => {
+    try {
+      if (importedData.siteConfig) setSiteConfig(importedData.siteConfig);
+      if (importedData.plans) setPlans(importedData.plans);
+      if (importedData.posts) setPosts(importedData.posts);
+      if (importedData.leads) setLeads(importedData.leads);
+      if (importedData.reviews) setReviews(importedData.reviews);
+      if (importedData.appliances) setAppliances(importedData.appliances);
+
+      if (importedData.siteConfig) localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(importedData.siteConfig));
+      if (importedData.plans) localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(importedData.plans));
+      if (importedData.posts) localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(importedData.posts));
+      if (importedData.leads) localStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(importedData.leads));
+      if (importedData.reviews) localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(importedData.reviews));
+      if (importedData.appliances) localStorage.setItem(STORAGE_KEYS.APPLIANCES, JSON.stringify(importedData.appliances));
+
+      return true;
+    } catch (err) {
+      console.error('Import JSON error:', err);
       return false;
     }
   };
@@ -388,6 +451,8 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateSiteConfig,
         resetAllData,
         saveAllToServer,
+        exportAllDataJSON,
+        importAllDataJSON,
         addAppliance,
         updateAppliance,
         deleteAppliance,

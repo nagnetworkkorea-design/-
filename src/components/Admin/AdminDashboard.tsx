@@ -25,7 +25,9 @@ import {
   Image as ImageIcon,
   Star,
   Save,
-  CheckCircle2
+  CheckCircle2,
+  Download,
+  FileUp
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {
@@ -53,24 +55,55 @@ export const AdminDashboard: React.FC = () => {
     deleteLead,
     resetAllData,
     saveAllToServer,
+    exportAllDataJSON,
+    importAllDataJSON,
     setIsAdmin
   } = useSiteContext();
 
   const [activeTab, setActiveTab] = useState<'LEADS' | 'REVIEWS' | 'GIFTS' | 'POSTS' | 'PLANS' | 'DESIGN' | 'SEO'>('LEADS');
   const [isSavingServer, setIsSavingServer] = useState(false);
   const [saveSuccessMsg, setSaveSuccessMsg] = useState(false);
+  const [staticNotice, setStaticNotice] = useState(false);
 
   const handleSaveAllToServer = async () => {
     setIsSavingServer(true);
     setSaveSuccessMsg(false);
-    const success = await saveAllToServer();
+    setStaticNotice(false);
+    const result = await saveAllToServer();
     setIsSavingServer(false);
-    if (success) {
+    if (result.success) {
       setSaveSuccessMsg(true);
-      setTimeout(() => setSaveSuccessMsg(false), 4000);
+      if (result.isStaticHost) {
+        setStaticNotice(true);
+      }
+      setTimeout(() => {
+        setSaveSuccessMsg(false);
+        setStaticNotice(false);
+      }, 7000);
     } else {
-      alert('서버 저장 중 오류가 발생했습니다. 다시 시도해주세요.');
+      alert('저장 중 오류가 발생했습니다. 브라우저 저장소에는 안전하게 저장되었습니다.');
     }
+  };
+
+  const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const json = JSON.parse(event.target?.result as string);
+        const ok = importAllDataJSON(json);
+        if (ok) {
+          alert('설정 데이터가 성공적으로 전체 복원되었습니다!');
+        } else {
+          alert('설정 파일 형식이 올바르지 않습니다.');
+        }
+      } catch (err) {
+        alert('JSON 파일을 읽는 도중 오류가 발생했습니다.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
   };
 
   // Lead filter
@@ -275,15 +308,40 @@ export const AdminDashboard: React.FC = () => {
               className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 text-slate-950 font-black rounded-xl text-xs transition-all shadow-lg flex items-center gap-1.5 border border-emerald-400"
             >
               <Save className="w-4 h-4" />
-              <span>{isSavingServer ? '서버 저장 중...' : '💾 수정한 설정 전체 서버 저장하기'}</span>
+              <span>{isSavingServer ? '저장 중...' : '💾 수정한 설정 저장하기'}</span>
             </button>
 
             <button
-              onClick={resetAllData}
+              onClick={exportAllDataJSON}
+              className="px-3 py-2 bg-sky-900 hover:bg-sky-800 text-sky-200 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border border-sky-700"
+              title="현재 설정을 파일(.json)로 저장"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>📥 백업 파일 다운로드</span>
+            </button>
+
+            <label className="px-3 py-2 bg-indigo-900 hover:bg-indigo-800 text-indigo-200 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border border-indigo-700 cursor-pointer">
+              <FileUp className="w-3.5 h-3.5" />
+              <span>📤 백업 파일 복원</span>
+              <input
+                type="file"
+                accept=".json"
+                onChange={handleFileImport}
+                className="hidden"
+              />
+            </label>
+
+            <button
+              onClick={() => {
+                if (confirm('모든 변경사항을 지우고 초기 상태로 복원하시겠습니까?')) {
+                  resetAllData();
+                  alert('초기 데이터로 복원되었습니다.');
+                }
+              }}
               className="px-3 py-2 bg-slate-800 hover:bg-red-950 hover:text-red-300 text-slate-300 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border border-slate-700"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>초기 샘플 데이터 복원</span>
+              <span>초기 데이터 복원</span>
             </button>
 
             <button
@@ -301,9 +359,9 @@ export const AdminDashboard: React.FC = () => {
           <div className="bg-emerald-950/90 border-2 border-emerald-500 text-emerald-200 p-4 rounded-xl flex items-center gap-3 animate-fade-in shadow-2xl">
             <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
             <div>
-              <p className="font-extrabold text-sm">모든 수정사항이 중앙 서버 데이터베이스에 성공적으로 저장되었습니다!</p>
+              <p className="font-extrabold text-sm">모든 수정사항이 성공적으로 저장되었습니다!</p>
               <p className="text-xs text-emerald-300/80 mt-0.5">
-                이제 다른 컴퓨터, 모바일 휴대폰, 스마트기기로 접속하셔도 방금 수정한 고객센터 번호, 사은품 사진, 입금 후기 등의 최신 데이터가 그대로 보입니다.
+                현재 기기 브라우저에 설정이 동기화되었습니다.{staticNotice && ' (네틀리파이 정적 호스팅 환경에서는 파일 단위 배포 또는 [📥 백업 파일 다운로드/복원] 기능을 통해 다른 기기에 이전할 수 있습니다.)'}
               </p>
             </div>
           </div>
